@@ -960,11 +960,53 @@
   <div class="grid4 mt">
     <div class="card center f up" data-f="3"><div class="big ok-t">−39 %</div><div class="small">média VO vs DCF<br>(−38 % vs EDCA)</div></div>
     <div class="card center f up" data-f="3"><div class="big ok-t">−21 %</div><div class="small">P95 VO vs DCF<br>(−27 % vs EDCA)</div></div>
-    <div class="card center f up" data-f="4"><div class="big ok-t">−30 %</div><div class="small">descartes VO na MAC vs EDCA<br>25,2 mil → 17,8 mil</div></div>
+    <div class="card center f up" data-f="4"><div class="big ok-t">−30 %</div><div class="small">cópias VO perdidas por colisão vs EDCA<br>25,2 mil → 17,8 mil</div></div>
     <div class="card center f up" data-f="5"><div class="big">≈ 10</div><div class="small">receptores por alerta, todas as políticas: limitado pela geometria</div></div>
   </div>
   <p class="tiny f" data-f="5" style="margin:8px 0 0">Faixas de P95 da emergency não se sobrepõem às das referências. P95 ≫ média: sucessos tardios ocasionais em janelas com muitas colisões.</p>
   <aside class="notes">Hotspot, carga alta. Idade média do alerta: DCF, EDCA, stable e guarded em torno de 4,5 ms; emergency 2,78. P95: as referências entre 18,5 e 21 ms, a emergency em 14,6, e sua faixa entre sementes não se sobrepõe às outras. Em números: média 39% menor e P95 21% menor que o DCF, e 30% menos perdas Voice na MAC que o EDCA. O alcance fica em cerca de dez receptores por alerta em todas as políticas; isso é limitado pela geometria. A proteção reduz atraso e perdas, mas não alcança mais veículos. <b>~60 s</b></aside>
+</section>
+
+<section class="slide" data-section="Avaliação" data-time="55">
+  <style>
+    .colx .cpy { position:absolute; top:0; width:52px; height:44px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:20px; border:2px solid; }
+    .colx .cpy.x { background:repeating-linear-gradient(45deg,#f6d5d5 0 6px,#fff 6px 12px); border-color:var(--vo); color:var(--vo); }
+    .colx .cpy.ok { background:var(--ok); border-color:var(--ok); color:#fff; }
+    .colx .cpy.dup { background:#f1f2f4; border-color:#c9ced6; color:#8a93a0; font-size:14px; font-weight:600; }
+    .colx .lane { position:relative; height:44px; margin:8px 0 4px 150px; }
+    .colx .lname { position:absolute; left:-150px; top:9px; font-weight:800; font-size:20px; }
+    .colx .age { position:absolute; left:510px; top:9px; font-size:18px; white-space:nowrap; }
+  </style>
+  <h2><span class="kicker">Avaliação · Hotspot, carga alta</span>Colisões VO: o que o −30 % significa</h2>
+  <div class="row">
+    <div class="col" style="flex:1.25">
+      <div class="callout blue f up" data-f="1" style="font-size:21px;padding:12px 20px">Cada alerta sai em <b>8 cópias</b> multicast (a cada ~5 ms). Sem ACK, uma cópia que colide num receptor simplesmente se perde. O receptor <b>aceita a primeira</b> que chegar íntegra e descarta as outras.</div>
+      <div class="colx f up" data-f="2" style="margin-top:18px">
+        <div class="small muted" style="margin:0 0 4px 150px">um receptor, um alerta (ilustrativo)</div>
+        <div class="lane"><span class="lname edca-t" style="color:var(--edca)">EDCA</span><div class="cpy x" style="left:0px">✕</div><div class="cpy x" style="left:62px">✕</div><div class="cpy ok" style="left:124px">✓</div><div class="cpy dup" style="left:186px">dup</div><div class="cpy dup" style="left:248px">dup</div><span class="age" style="left:330px">→ 2 colisões; chega na <b>3ª cópia</b></span></div>
+        <div class="lane"><span class="lname" style="color:var(--emergency,#b03030)">emergency</span><div class="cpy ok" style="left:0px">✓</div><div class="cpy dup" style="left:62px">dup</div><div class="cpy dup" style="left:124px">dup</div><div class="cpy dup" style="left:186px">dup</div><div class="cpy dup" style="left:248px">dup</div><span class="age" style="left:330px">→ chega na <b>1ª cópia</b></span></div>
+        <p class="tiny" style="margin:6px 0 0 150px">✕ = cópia recebida com erro (colisão): é isso que a métrica "perdas VO na MAC" conta, somando todos os receptores.</p>
+      </div>
+      <ul class="small" style="margin-top:14px">
+        <li class="f up" data-f="3"><b>Por que menos colisões:</b> a emergency tira o BE dos 3 emissores da frente (acesso ao canal 78 % → 61 %). Menos concorrentes no slot = menos cópias VO colidindo.</li>
+        <li class="f up" data-f="4"><b>Alcance não muda:</b> com 8 cópias, quase todo vizinho recebe alguma. ≈ 10 receptores por alerta em todas as políticas (9,62 → 9,83).</li>
+        <li class="f up" data-f="5"><b>O ganho é chegar antes:</b> a 1ª cópia passa mais vezes. Mediana da idade do alerta <b>2,0 → 0,83 ms</b>.</li>
+      </ul>
+    </div>
+    <div class="col" style="flex:.9">
+      <h3 class="center" style="font-size:21px">Cópias VO perdidas por colisão (×10³, por execução)</h3>
+      <div class="chart axis f" data-f="2" style="height:260px;margin-top:40px"><div class="gl" style="bottom:0%"><span>0</span></div><div class="gl" style="bottom:33.33%"><span>10</span></div><div class="gl" style="bottom:66.67%"><span>20</span></div><div class="gl" style="bottom:100%"><span>30</span></div>
+        <div class="b c-edca" style="--h:84%"><span class="v">25,2</span><i></i></div>
+        <div class="b c-stable" style="--h:84.7%"><span class="v">25,4</span><i></i></div>
+        <div class="b c-guarded" style="--h:83.7%"><span class="v">25,1</span><i></i></div>
+        <div class="b c-emergency" style="--h:59.3%"><span class="v">17,8</span><i></i></div>
+      </div>
+      <div class="chart-x axis"><span>EDCA</span><span>stable</span><span>guarded</span><span>emerg.</span></div>
+      <p class="tiny" style="margin-top:8px">DCF fora: com queue única, a MAC não atribui perdas a uma AC. Hotspot médio/baixo: emergency = EDCA (2,8 vs 2,9 mil; 1,3 vs 1,3 mil).</p>
+      <div class="callout f up" data-f="6" style="font-size:21px;margin-top:12px;padding:12px 20px">Menos colisões <b>não</b> significa mais veículos alcançados: significa que o alerta <b>chega mais cedo</b>.</div>
+    </div>
+  </div>
+  <aside class="notes">Vale explicar o que o menos 30% de perdas Voice quer dizer. (clique) Cada alerta sai em oito cópias multicast; sem ACK, uma cópia que colide num receptor se perde, e o receptor aceita a primeira cópia que chegar íntegra. (clique) Por exemplo, no EDCA esse receptor perde as duas primeiras cópias por colisão e só recebe na terceira; na emergency, recebe já na primeira. A métrica de perdas Voice na MAC conta essas cópias recebidas com erro, somadas em todos os receptores: 25,2 mil por execução no EDCA, 17,8 mil na emergency. stable e guarded ficam iguais ao EDCA. O DCF fica fora porque, com uma fila única, a MAC não sabe a que categoria atribuir a perda. (clique) Por que menos colisões: a emergency tira o Best Effort dos três emissores pesados da frente, o acesso deles cai de 78 para 61%, então há menos concorrentes em cada slot. (clique) Isso não aumenta o alcance: com oito cópias quase todo vizinho recebe alguma, cerca de dez receptores por alerta em todas as políticas. (clique) O ganho aparece como tempo: a primeira cópia passa mais vezes, e a mediana da idade do alerta cai de 2,0 para 0,83 ms. (clique) Resumindo: menos colisões não significa mais veículos alcançados, significa que o alerta chega mais cedo. <b>~55 s</b></aside>
 </section>
 
 <section class="slide" data-section="Avaliação" data-time="60">
@@ -1006,8 +1048,8 @@
       <p class="small" style="margin-top:8px">O atraso curto da emergency <b>não é serviço melhor</b>: ela descarta <b>≈ 42 %</b> desse BE. Troca atraso por perda.</p>
     </div>
   </div>
-  <p class="tiny f" data-f="4" style="margin-top:4px">Logo, o hotspot mostra que a emergency ajuda, mas <b>não separa adiar de descartar</b>: um adiamento que também segure queues já em disputa não foi avaliado.</p>
-  <aside class="notes">Por que stable e guarded não ajudam? Fui olhar o código e os contadores. O bloqueio dessas duas políticas só adia o Best Effort que chega durante a proteção; uma queue que já está disputando o canal continua pedindo acesso depois de cada transmissão, como no INET original. Os emissores do hotspot estão sempre com queue cheia, então o bloqueio quase não os atinge. O gráfico da esquerda mostra isso: com DCF eles conseguem o canal para todos os pacotes; com EDCA, stable e guarded, para 78%, igual, apesar de umas 20 mil ativações de proteção. Só a emergency, que descarta e devolve concessões de canal, cai para 61%. À direita, o Best Effort do próprio nó acidentado: no EDCA ele espera mais de um segundo. A emergency mostra 3,3 ms, mas porque descarta cerca de 42% desses pacotes: troca atraso por perda. Então o experimento mostra que a emergency ajuda, mas não diz se um adiamento completo também ajudaria; isso está nas limitações. <b>~60 s</b></aside>
+  <div class="callout gray f up" data-f="4" style="margin-top:10px;padding:12px 20px;font-size:19px">O ganho vem do que <b>só a emergency faz</b>: descartar o BE novo <b>e</b> devolver o grant BE ganho na proteção. O estudo <b>não separa</b> os dois, nem compara com um <b>corte de BE sem gatilho</b>. Hipótese: com queues sempre cheias, descartar chegadas muda pouco; o que tira o concorrente da frente do VO é <b>devolver o grant</b>.</div>
+  <aside class="notes">Por que stable e guarded não ajudam? Fui olhar o código e os contadores. O bloqueio dessas duas políticas só adia o Best Effort que chega durante a proteção; uma queue que já está disputando o canal continua pedindo acesso depois de cada transmissão, como no INET original. Os emissores do hotspot estão sempre com queue cheia, então o bloqueio quase não os atinge. O gráfico da esquerda mostra isso: com DCF eles conseguem o canal para todos os pacotes; com EDCA, stable e guarded, para 78%, igual, apesar de umas 20 mil ativações de proteção. Só a emergency, que descarta e devolve concessões de canal, cai para 61%. À direita, o Best Effort do próprio nó acidentado: no EDCA ele espera mais de um segundo. A emergency mostra 3,3 ms, mas porque descarta cerca de 42% desses pacotes: troca atraso por perda. Então o experimento mostra que a emergency ajuda, mas não diz se um adiamento completo também ajudaria; isso está nas limitações. (clique) Sendo honesto sobre a atribuição: o ganho vem do que só a emergency faz, descartar o Best Effort novo e devolver o grant ganho na proteção. Eu não separei os dois, nem comparei com um corte de Best Effort sem gatilho. Minha hipótese é que, com queues sempre cheias, descartar chegadas muda pouco, e o que tira o concorrente da frente do Voice é devolver o grant. <b>~60 s</b></aside>
 </section>
 
 <section class="slide" data-section="Avaliação" data-time="50">
@@ -1028,8 +1070,9 @@
     <div style="width:470px"><img src="assets/fig_09_hotspot_vo_p95_by_load_highway_heavy.svg" class="f zoom" data-f="2" style="width:100%;border-radius:12px;border:1px solid var(--faint)"></div>
   </div>
   <p class="small f up" data-f="2" style="margin:10px 0 0">Na média/baixa o P95 VO fica em <b>≈ 29–31 ms para DCF e emergency</b> (inclui o piso de 4,5 ms do jitter do gerador), <b>acima</b> da referência de 25 ms.</p>
+  <p class="small f up" data-f="4" style="margin:10px 0 0">Observação dos dados (não discutida no texto): nesses perfis o próprio <b>EDCA fica pior que o DCF</b> na média VO, <b>6,3–6,9 vs 5,5–5,8 ms</b>, com faixas entre sementes sem sobreposição.</p>
   <div class="callout f up" data-f="3" style="margin-top:16px">Média/baixa: o ciclo de trabalho do bloqueio cai para <b>≈ ⅓ ou menos</b>; os emissores pesados reocupam os intervalos entre bloqueios. O Voice só melhora quando <b>as duas</b> condições valem: carga <b>concentrada</b> perto do acidente <b>e</b> alertas <b>frequentes o bastante</b> para manter a proteção ativa.</div>
-  <aside class="notes">O ganho depende da frequência dos alertas. Com o perfil alto, 20 ms e oito cópias, a emergency dá menos 39 e menos 21%. Com os perfis médio e baixo, o ciclo de trabalho do bloqueio cai para um terço ou menos, os emissores pesados reocupam os intervalos, e a emergency chega a aumentar a média em 10 e 16%. Notem na figura que, nesses perfis, o P95 fica em 29 a 31 ms para as duas políticas, acima dos 25 ms de referência. Então o Voice só melhora quando duas coisas valem juntas: carga concentrada perto do acidente e alertas frequentes o bastante para manter a proteção ligada. <b>~50 s</b></aside>
+  <aside class="notes">O ganho depende da frequência dos alertas. Com o perfil alto, 20 ms e oito cópias, a emergency dá menos 39 e menos 21%. Com os perfis médio e baixo, o ciclo de trabalho do bloqueio cai para um terço ou menos, os emissores pesados reocupam os intervalos, e a emergency chega a aumentar a média em 10 e 16%. Notem na figura que, nesses perfis, o P95 fica em 29 a 31 ms para as duas políticas, acima dos 25 ms de referência. Então o Voice só melhora quando duas coisas valem juntas: carga concentrada perto do acidente e alertas frequentes o bastante para manter a proteção ligada. (clique) Uma observação dos dados que não está no texto: nesses perfis esparsos o próprio EDCA fica pior que o DCF na média Voice, cerca de 6,3 a 6,9 contra 5,5 a 5,8 ms, sem sobreposição entre sementes. Não investiguei a causa; uma hipótese é que a janela curta do Voice, 0 a 3, faz as cópias do alerta colidirem mais entre si. <b>~50 s</b></aside>
 </section>
 
 <section class="slide" data-section="Avaliação" data-time="70">
@@ -1132,13 +1175,13 @@
     <div class="col">
       <div class="grid2">
         <div class="card f up" data-f="2"><h3>Evidência mais forte</h3><p class="small">Mais sementes + ICs/testes; fading, shadowing, efeito captura; varreduras contínuas de densidade/carga; escalas CAM/DENM; múltiplos saltos; vínculo com um prazo de segurança.</p></div>
-        <div class="card f up" data-f="3"><h3>Comparações e parâmetros</h3><p class="small">Ablações dos gatilhos, varreduras de parâmetros; comparação com EDCA adaptativo, DCC e sidelink; alertas concorrentes.</p></div>
+        <div class="card f up" data-f="3"><h3>Comparações e parâmetros</h3><p class="small"><b>Descartar × devolver o grant</b>, separados; <b>corte de BE sem gatilho</b> (controle); EDCA × DCF no hotspot esparso. EDCA adaptativo, DCC, sidelink.</p></div>
         <div class="card hot f up" data-f="4"><h3>Gatilho em malha fechada</h3><p class="small">Critério de ciclo de trabalho (cadência de alertas × janela de bloqueio) para ligar a emergency só onde compensa. O bloqueio preditivo antecipado não mostrou benefício com bursts esparsos.</p></div>
         <div class="card f up" data-f="5"><h3>Segurança e implantação</h3><p class="small"><b>Autenticar o gatilho</b>: um frame VO forjado ou um DSCP 46 indevido bloqueia o BE dos vizinhos (DoS). Assinaturas IEEE&nbsp;1609.2 / ETSI&nbsp;TS&nbsp;103&nbsp;097 e seu custo. Justiça por veículo, HIL.</p></div>
       </div>
     </div>
   </div>
-  <aside class="notes">Publicações: o artigo do SBESC 2026 é o precursor direto, com a campanha anterior que esta dissertação substitui; o SBESC 2025 foi o precursor de TSN sem fio; a próxima meta é um full paper em periódico consolidando os resultados completos da dissertação; e o artefato é público. Trabalhos futuros: estatística mais forte e modelos de rádio e tráfego mais ricos; ablações e as comparações que faltam, como com o DCC; um trigger de ciclo em malha fechada, o próximo passo mais direto; e segurança: hoje um único frame Voice ouvido abre a proteção, então um nó malicioso que forje frames Voice ou marque DSCP 46 sem acidente consegue bloquear o Best Effort dos vizinhos, uma negação de serviço. O caminho é autenticar o gatilho com as assinaturas das pilhas V2X, IEEE 1609.2 e ETSI TS 103 097, e medir o custo delas em bytes e em latência de verificação. Ficam ainda justiça por veículo e validação em bancada de testes. <b>~50 s</b></aside>
+  <aside class="notes">Publicações: o artigo do SBESC 2026 é o precursor direto, com a campanha anterior que esta dissertação substitui; o SBESC 2025 foi o precursor de TSN sem fio; a próxima meta é um full paper em periódico consolidando os resultados completos da dissertação; e o artefato é público. Trabalhos futuros: estatística mais forte e modelos de rádio e tráfego mais ricos; ablações e as comparações que faltam: separar o descarte da devolução do grant, um corte de Best Effort sem gatilho como controle, entender por que o EDCA perde do DCF no hotspot esparso, e comparar com o DCC; um trigger de ciclo em malha fechada, o próximo passo mais direto; e segurança: hoje um único frame Voice ouvido abre a proteção, então um nó malicioso que forje frames Voice ou marque DSCP 46 sem acidente consegue bloquear o Best Effort dos vizinhos, uma negação de serviço. O caminho é autenticar o gatilho com as assinaturas das pilhas V2X, IEEE 1609.2 e ETSI TS 103 097, e medir o custo delas em bytes e em latência de verificação. Ficam ainda justiça por veículo e validação em bancada de testes. <b>~50 s</b></aside>
 </section>
 
 <section class="slide formal-title nochrome" data-section="Conclusão" data-time="20">
