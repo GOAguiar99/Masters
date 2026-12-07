@@ -153,17 +153,41 @@
   <aside class="notes">Imaginem uma rodovia. Um veículo se acidenta (clique) e transmite um alerta. Os veículos de trás muitas vezes não enxergam o perigo, porque o trânsito ou a via o escondem, então o aviso pelo rádio pode chegar antes de eles verem. Mas (clique) todos os outros veículos continuam enviando mensagens de rotina no mesmo canal. Na Europa esse é o mecanismo DENM. Ponto-chave: o alerta é raro, o valor dele depende quase todo da pontualidade, e ele é enviado justamente quando o canal está mais carregado. Para dar uma régua de tempo, a 3GPP TS 22.186 pede de 10 a 25 ms fim a fim em platooning; uso 25 ms como referência durante a apresentação. <b>~55 s</b></aside>
 </section>
 
-<section class="slide" data-section="Motivação" data-time="45">
-  <h2><span class="kicker">Tecnologia de acesso</span>Por que IEEE 802.11p?</h2>
-  <p class="muted" style="margin-top:-18px">Os avisos precisam funcionar onde quer que os veículos se encontrem, inclusive em trechos <b>sem unidades de beira de estrada nem cobertura celular</b>.</p>
-  <div class="grid4 mt stagger auto">
-    <div class="card dim"><span class="tag red">✕</span><h3 class="mt">Cabeado / TSN</h3><p>Consegue limitar o atraso, mas <b>não conecta veículos em movimento</b>.</p></div>
-    <div class="card dim"><span class="tag red">✕</span><h3 class="mt">Celular via estação-base</h3><p>Depende de cobertura; toda mensagem <b>passa pela infraestrutura</b>.</p></div>
-    <div class="card dim"><span class="tag">~</span><h3 class="mt">Sidelink NR-V2X (Modo 2)</h3><p>Troca direta, mas usa sensoriamento + escalonamento semipersistente: <b>outra tecnologia de rádio</b>.</p></div>
-    <div class="card hot"><span class="tag green">✓</span><h3 class="mt">IEEE 802.11p / 11bd</h3><p>Troca direta, <b>sem infraestrutura e sem sincronização</b>. 5,9 GHz, 10 MHz; camada de acesso do ITS-G5.</p></div>
+<section class="slide" data-section="Motivação" data-time="60">
+  <style>
+    .alt { display:flex; gap:16px; align-items:flex-start; padding:8px 0; border-bottom:1px solid #edf0f3; font-size:22px; line-height:1.35; }
+    .alt .tag { flex:0 0 auto; min-width:34px; text-align:center; margin-top:2px; }
+    table.spec td:last-child, table.spec th:last-child { white-space:nowrap; }
+    .alt.win { border:2px solid #980000; border-radius:12px; padding:12px 16px; background:#fbf3f3; margin-top:12px; }
+  </style>
+  <h2><span class="kicker">Tecnologia de acesso</span>IEEE 802.11p: o que é e por que usá-lo</h2>
+  <p class="muted" style="margin-top:-18px">A emenda do Wi-Fi para veículos: troca <b>direta</b>, sem infraestrutura, que funciona <b>em qualquer trecho</b> da via.</p>
+  <div class="row mt">
+    <div class="col" style="flex:0 0 800px">
+      <table class="t compact spec">
+        <tr><th>Ficha técnica</th><th>IEEE 802.11p</th><th>Nesta dissertação</th></tr>
+        <tr><td>Faixa · canal</td><td>5,850–5,925 GHz · canais de 10 MHz</td><td>1 canal de 10 MHz</td></tr>
+        <tr><td>Camada física</td><td>OFDM do 802.11a com o canal pela metade (tempos ×2)</td><td>fixa entre políticas</td></tr>
+        <tr><td>Taxas</td><td>3–27 Mbit/s (obrigatórias: 3, 6, 12)</td><td><b>12 Mbit/s</b></td></tr>
+        <tr><td>Slot · SIFS</td><td>13 µs · 32 µs</td><td>padrão</td></tr>
+        <tr><td>Operação</td><td>OCB: sem AP, associação ou autenticação</td><td>OCB, <i>multicast</i></td></tr>
+        <tr><td>Acesso ao meio</td><td>CSMA/CA com EDCA (4 ACs)</td><td>DCF ou EDCA</td></tr>
+        <tr><td>Padronização</td><td>ITS-G5 (Europa), DSRC/WAVE (EUA); 802.11bd compatível</td><td>INET (modo <i>p</i>)</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <div class="f up" data-f="1">
+        <div style="font-weight:700;font-size:24px;margin-bottom:4px">Por que ele, e não…</div>
+        <div class="alt"><span class="tag red">✕</span><div><b>Cabeado / TSN</b><br><span class="muted">limita o atraso, mas não conecta veículos em movimento</span></div></div>
+        <div class="alt"><span class="tag red">✕</span><div><b>Celular via estação-base</b><br><span class="muted">depende de cobertura; tudo passa pela infraestrutura</span></div></div>
+        <div class="alt"><span class="tag ">~</span><div><b>Sidelink NR-V2X (Modo 2)</b><br><span class="muted">troca direta, mas é outra tecnologia de rádio, com escalonamento próprio</span></div></div>
+        <div class="alt win"><span class="tag green">✓</span><div><b>IEEE 802.11p / 11bd</b><br>troca direta, <b>sem infraestrutura nem sincronização</b>, já padronizado</div></div>
+      </div>
+    </div>
   </div>
-  <div class="f up callout mt2">Mas o 802.11p (e o sucessor 802.11bd) mantêm <b>acesso totalmente distribuído, baseado em contenção</b>: <b>não há escalonador central</b> que reserve transmissões para tráfego urgente.</div>
-  <aside class="notes">Por que 802.11p? TSN cabeado limita atraso, mas não entre carros em movimento. Celular via estação-base precisa de cobertura. O sidelink NR-V2X permite troca direta, mas é outra tecnologia de rádio, com escalonamento próprio. O 802.11p funciona sem infraestrutura nem sincronização e já é padronizado; o 802.11bd o melhora e mantém compatibilidade. O problema (clique): o acesso ao canal continua totalmente distribuído e aleatório. Ninguém consegue reservar o canal para o alerta. <b>~45 s</b></aside>
+  <div class="f up callout" data-f="2" style="margin-top:14px;padding-top:14px;padding-bottom:14px">Mas o acesso é <b>totalmente distribuído, baseado em contenção</b>: <b>não há escalonador central</b> que reserve transmissões para o tráfego urgente.</div>
+  <div class="cite">IEEE 802.11-2020 (OCB, PHY OFDM de 10 MHz); ETSI EN 302 663 (ITS-G5); Jiang e Delgrossi (2008); Naik et al. (2019).</div>
+  <aside class="notes">O 802.11p é a emenda do Wi-Fi para veículos, hoje incorporada ao 802.11 como operação OCB. Ele usa a faixa ITS de 5,9 GHz em canais de 10 MHz: é o OFDM do 802.11a com o canal pela metade, o que dobra os tempos e aguenta melhor o multipercurso e o Doppler. O slot é de 13 µs, e é com essa unidade que o backoff conta. Não há ponto de acesso nem associação: o veículo transmite assim que o canal fica livre. Na coluna da direita da tabela, o que uso: um canal de 10 MHz em 5,9 GHz a 12 Mbit/s, igual para todas as políticas. (clique) Por que ele? Os avisos precisam funcionar em qualquer trecho. TSN cabeado não conecta carros em movimento; o celular via estação-base depende de cobertura; o sidelink NR-V2X permite troca direta, mas é outra tecnologia de rádio. O 802.11p funciona sem infraestrutura nem sincronização e já é padronizado, e o 802.11bd mantém a compatibilidade. (clique) O problema: o acesso continua distribuído e aleatório; ninguém reserva o canal para o alerta. <b>~60 s</b></aside>
 </section>
 
 <section class="slide" data-section="Motivação" data-time="55">
@@ -422,7 +446,70 @@
   <aside class="notes">Os trabalhos foram escolhidos pela pergunta, não pela tecnologia: todos priorizam tráfego urgente em acesso por contenção ou oferecem outra forma de limitar o atraso. O controle de contenção mais forte funciona, mas pede sincronização, infraestrutura ou outra tecnologia de rádio, como o sidelink 5G. A dinâmica de contenção e as revisões sobre QoS mostram que priorizar sempre custa algo, por isso meço o custo junto. DCC e EDCA adaptativo são reguladores sempre ligados e complementares. TSN e OFDMA, incluindo meu artigo do SBESC 2025, pedem Ethernet ou AP com sincronização. A lacuna é a última linha: EDCA padrão, supressão só durante o alerta, sem sincronização, e uma avaliação conjunta de ganho e custo. <b>~55 s</b></aside>
 </section>
 
-<section class="slide" data-section="Modelo do sistema" data-time="55">
+<section class="slide" data-section="Modelo do sistema" data-time="60">
+  <style>
+    .osiwrap { position:relative; margin-top:4px; }
+    .car-body { position:absolute; left:0; top:-30px; width:640px; height:calc(100% + 58px); border:3px solid #9aa6b8; border-radius:46px 46px 26px 26px; background:#f7f9fb; }
+    .car-body .lbl { position:absolute; top:-15px; left:36px; background:#fff; padding:0 10px; font-size:17px; font-weight:700; color:#5d6675; }
+    .car-body .lbl code { font-size:15px; }
+    .car-body .wheel { position:absolute; bottom:-22px; width:58px; height:40px; border-radius:0 0 30px 30px; background:#3f4856; }
+    .car-body .ant { position:absolute; right:40px; top:-44px; width:4px; height:30px; background:#9aa6b8; }
+    .car-body .ant::after { content:""; position:absolute; left:-6px; top:-8px; width:16px; height:16px; border-radius:50%; background:#980000; }
+    .ly { position:relative; display:grid; grid-template-columns:640px 1fr 170px; align-items:center; gap:26px; height:64px; margin-bottom:4px; }
+    .ly .trap { display:flex; justify-content:center; }
+    .ly .trap > div { height:55px; display:flex; align-items:center; justify-content:center; gap:22px; font-weight:800; font-size:22px; letter-spacing:.04em; }
+    .ly .trap span { font-size:24px; }
+    .ly .ann { font-size:18.5px; line-height:1.22; color:#2b323c; }
+    .ly .ann.dim > div { opacity:.38; }
+    .ly .ann .inet { font-family:ui-monospace,Consolas,monospace; font-size:14px; color:#7a8494; margin-top:2px; }
+    .ly .who { text-align:right; }
+    .ly .who .tag { white-space:nowrap; }
+    .ly.study .ann { border-left:5px solid var(--accent); padding-left:12px; }
+  </style>
+  <h2><span class="kicker">Modelo do sistema · Camadas</span>Dentro de cada veículo: a pilha OSI</h2>
+  <div class="osiwrap" style="margin-top:62px">
+    <div class="car-body"><span class="lbl">cada veículo = um host INET (<code>VeinsInetCar</code>)</span><span class="wheel" style="left:90px"></span><span class="wheel" style="right:90px"></span></div>
+    <div class="ly study">
+      <div class="trap"><div style="width:337px;background:#3b6ea5;color:#fff;clip-path:polygon(5.51% 0,94.49% 0,100% 100%,0 100%)"><span>7</span>APLICAÇÃO</div></div>
+      <div class="ann f up" data-f="1"><div><b>Marca a prioridade na origem:</b> BE periódico com <b>DSCP 0</b>; no acidentado, rajadas de alerta com <b>DSCP 46</b>.</div><div class="inet">CritPacketSender · CrashBurstApp</div></div>
+      <div class="who f up" data-f="1"><span class="tag red">estudo</span></div>
+    </div>
+    <div class="ly">
+      <div class="trap" style="opacity:.38"><div style="width:374px;background:#21a99a;color:#fff;clip-path:polygon(4.96% 0,95.04% 0,100% 100%,0 100%)"><span>6</span>APRESENTAÇÃO</div></div>
+      <div class="ann dim f up" data-f="1"><div>não usada no modelo</div></div>
+      <div class="who f up" data-f="1"><span class="tag ">—</span></div>
+    </div>
+    <div class="ly">
+      <div class="trap" style="opacity:.38"><div style="width:411px;background:#2bb673;color:#fff;clip-path:polygon(4.51% 0,95.49% 0,100% 100%,0 100%)"><span>5</span>SESSÃO</div></div>
+      <div class="ann dim f up" data-f="1"><div>não usada no modelo</div></div>
+      <div class="who f up" data-f="1"><span class="tag ">—</span></div>
+    </div>
+    <div class="ly">
+      <div class="trap"><div style="width:449px;background:#7cc243;color:#fff;clip-path:polygon(4.14% 0,95.86% 0,100% 100%,0 100%)"><span>4</span>TRANSPORTE</div></div>
+      <div class="ann f up" data-f="2"><div><b>UDP multicast</b> de um salto: sem conexão e sem retransmissão.</div><div class="inet">Udp</div></div>
+      <div class="who f up" data-f="2"><span class="tag ">fixo</span></div>
+    </div>
+    <div class="ly">
+      <div class="trap"><div style="width:486px;background:#f2c230;color:#3d3300;clip-path:polygon(3.82% 0,96.18% 0,100% 100%,0 100%)"><span>3</span>REDE</div></div>
+      <div class="ann f up" data-f="2"><div><b>IPv4</b>: o DSCP viaja no cabeçalho IP.</div><div class="inet">Ipv4</div></div>
+      <div class="who f up" data-f="2"><span class="tag ">fixo</span></div>
+    </div>
+    <div class="ly study">
+      <div class="trap"><div style="width:523px;background:#f7923a;color:#fff;clip-path:polygon(3.55% 0,96.45% 0,100% 100%,0 100%)"><span>2</span>ENLACE</div></div>
+      <div class="ann f up" data-f="3"><div><b>Classificador</b> DSCP → AC (46 → Voice) + <b>MAC</b> DCF/EDCA com <b>controlador adaptativo</b>. <b>As 5 políticas diferem só aqui.</b></div><div class="inet">wlan0: QosClassifier · V2xIeee80211Mac · V2xHcf</div></div>
+      <div class="who f up" data-f="3"><span class="tag red">contribuição</span></div>
+    </div>
+    <div class="ly">
+      <div class="trap"><div style="width:560px;background:#f26b52;color:#fff;clip-path:polygon(3.32% 0,96.68% 0,100% 100%,0 100%)"><span>1</span>FÍSICA</div></div>
+      <div class="ann f up" data-f="4"><div>Rádio <b>802.11p</b>: 5,9 GHz, 10 MHz, 12 Mbit/s.</div><div class="inet">Ieee80211DimensionalRadio</div></div>
+      <div class="who f up" data-f="4"><span class="tag ">fixo</span></div>
+    </div>
+  </div>
+  <div class="f up callout" data-f="5" style="margin-top:54px;padding-top:10px;padding-bottom:10px;font-size:22px">O alerta <b>desce</b> a pilha no acidentado e <b>sobe</b> em cada vizinho. A aplicação <b>marca</b>, o enlace <b>decide</b>; o resto é fixo.</div>
+  <aside class="notes">Cada veículo na simulação é um host do INET, com a pilha de camadas como no modelo OSI. (clique) Na aplicação ficam os dois geradores: todo veículo envia Best Effort periódico com DSCP 0, e o veículo acidentado envia as rajadas de alerta com DSCP 46. A prioridade é marcada na origem. Apresentação e sessão não entram no modelo. (clique) No transporte, UDP multicast de um salto, sem conexão e sem retransmissão; na rede, IPv4, que carrega o DSCP no cabeçalho. Essas camadas são iguais em todas as políticas. (clique) No enlace está a contribuição: o classificador traduz o DSCP em prioridade de usuário e categoria de acesso, e o 46 vai para a fila Voice; e a MAC, DCF ou EDCA, mais o controlador adaptativo que adia ou descarta o Best Effort durante o alerta. As cinco políticas diferem só aqui. (clique) Na física, o rádio 802.11p, idêntico em todas. (clique) O alerta desce a pilha no veículo acidentado e sobe em cada vizinho. Como o resto é fixo, o que eu meço é o efeito da política MAC. <b>~60 s</b></aside>
+</section>
+
+<section class="slide" data-section="Modelo do sistema" data-time="65">
   <h2><span class="kicker">Modelo do sistema · Tráfego</span>Duas classes: tráfego de fundo + alerta sobreposto</h2>
   <div class="f play" data-f="1" style="position:relative;height:200px;margin-left:170px;width:1180px">
     <div class="tl" style="height:60px;margin-bottom:28px">
@@ -450,14 +537,25 @@
       <div class="blk be seq" style="left:180px;width:14px;height:36px;--d:.2s"></div><div class="blk be seq" style="left:500px;width:14px;height:36px;--d:.45s"></div><div class="blk be seq" style="left:960px;width:14px;height:36px;--d:.85s"></div>
     </div>
   </div>
-  <table class="t compact mt2 f up" data-f="2" style="margin-top:56px">
+  <style>
+    table.map td.arr { font-size:26px; color:var(--muted); text-align:center; padding:0 4px; }
+    table.map td:nth-child(3) { white-space:nowrap; }
+  </style>
+  <table class="t compact mt2 f up" data-f="2" style="margin-top:40px">
     <tr><th>Perfil</th><th>BE (todo veículo)</th><th>Alerta VO (veículo acidentado, durante a janela)</th></tr>
     <tr><td><code>low</code></td><td>exp. média 500 ms, 200 B</td><td>a cada 120 ms, 150 B · 3 cópias · intervalo 20 ms · jitter 5 ms</td></tr>
     <tr><td><code>medium</code></td><td>exp. média 250 ms, 320 B</td><td>a cada 75 ms, 180 B · 4 cópias · intervalo 15 ms · jitter 5 ms</td></tr>
     <tr class="hl"><td><code>high</code></td><td>exp. média 125 ms, 420 B</td><td>a cada 20 ms, 260 B · <b>8 cópias · intervalo 5 ms</b> · jitter 2 ms</td></tr>
   </table>
-  <p class="small f up" data-f="3">Execução de <b>70 s</b>; acidente aos <b>30 s</b>, janela de alertas de <b>30 s</b>. Sintético de propósito (não segue escalas CAM/DENM): isolar os compromissos da MAC. O alerta é <b>sobreposto</b>: o veículo acidentado continua enviando seu próprio BE. A repetição segue a prática de broadcast robusto.</p>
-  <aside class="notes">Tráfego. Todo veículo envia multicast Best Effort com chegadas de Poisson: o intervalo exponencial é sorteado de novo antes de cada pacote. Durante a janela do acidente, o veículo acidentado também envia alertas. Cada alerta lógico é repetido algumas vezes, com um intervalo e um jitter aleatório, prática comum em broadcast robusto. Três perfis de carga: na carga alta cada veículo envia em média um pacote BE a cada 125 ms, e o alerta vem a cada 20 ms com oito cópias a 5 ms de distância. É intencionalmente um caso de estresse. Cada execução dura 70 s: o acidente acontece aos 30 s e os alertas duram 30 s. O tráfego é sintético para isolar os efeitos da MAC. Notem que o alerta é somado: o nó acidentado continua enviando seu próprio BE. <b>~55 s</b></aside>
+  <div class="f up" data-f="3" style="margin-top:22px">
+    <table class="t compact map">
+      <tr><th>Em um sistema V2X real</th><th></th><th>Neste modelo</th><th>Ressalva</th></tr>
+      <tr><td>Consciência periódica (<b>CAM</b>, BSM) e outros fluxos de rotina</td><td class="arr">→</td><td><b class="be">Best Effort</b> · DSCP 0 · AC_BE</td><td>carga de fundo sintética; <b>não segue a escala CAM</b>, e todo BE é suprimível (pior caso)</td></tr>
+      <tr><td>Aviso de evento (<b>DENM</b>): alerta de acidente</td><td class="arr">→</td><td><b class="vo">Voice</b> · DSCP 46 (EF) · AC_VO</td><td>DSCP 46 é escolha de modelagem (RFC 4594), não regra das pilhas ITS</td></tr>
+    </table>
+    <p class="small" style="margin-top:10px">Execução de <b>70 s</b>; acidente aos <b>30 s</b>. O alerta é <b>sobreposto</b>: o veículo acidentado continua enviando seu próprio BE.</p>
+  </div>
+  <aside class="notes">Tráfego. Todo veículo envia multicast Best Effort com chegadas de Poisson: o intervalo exponencial é sorteado de novo antes de cada pacote. Durante a janela do acidente, o veículo acidentado também envia alertas. Cada alerta lógico é repetido algumas vezes, com um intervalo e um jitter aleatório, prática comum em broadcast robusto. Três perfis de carga: na carga alta cada veículo envia em média um pacote BE a cada 125 ms, e o alerta vem a cada 20 ms com oito cópias a 5 ms de distância. É intencionalmente um caso de estresse. Cada execução dura 70 s: o acidente acontece aos 30 s e os alertas duram 30 s. (clique) Como isso se relaciona com um sistema real? As CAMs, as mensagens periódicas de consciência, fazem parte do tráfego de rotina que disputa o canal; no modelo, essa carga é o Best Effort sintético. Mas ele não reproduz a escala das CAMs, e o modelo trata todo BE como descartável, o que é um pior caso: numa pilha real, parte desse tráfego também é relevante para a segurança. O alerta de acidente faz o papel de um DENM e é marcado com DSCP 46, que vai para a categoria Voice. O DSCP 46 é uma escolha de modelagem coerente com a RFC 4594, não uma afirmação de que as pilhas ITS reais usam EF para DENMs. Cada execução dura 70 s: o acidente acontece aos 30 s e os alertas duram 30 s. Notem que o alerta é somado: o nó acidentado continua enviando seu próprio BE. <b>~65 s</b></aside>
 </section>
 
 <section class="slide" data-section="Modelo do sistema" data-time="50">
@@ -1173,6 +1271,7 @@ document.querySelectorAll('.slide').forEach(s => { if (s.querySelector('#bits-wr
 window.DeckAnims.bits = (s, step) => { s.querySelector('#bits-wrap').classList.toggle('msb3', step === 1); };
 window.DeckAnims.bio = (s, step) => { const b = s.querySelector('.tline .bar'); const steps = s.querySelectorAll('.tstep'); const k = Math.min(step, steps.length); if (!k) { b.style.height = '0px'; return; } const last = steps[k - 1]; b.style.height = (last.offsetTop + last.offsetHeight / 2 - 14) + 'px'; };
 </script>
+<script src="acronyms.js?v=1"></script>
 <script src="deck.js?v=9"></script>
 </body>
 </html>
