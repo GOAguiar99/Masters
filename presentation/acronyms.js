@@ -1,7 +1,7 @@
 /* Siglas da apresentação.
  *
  * Cada slide recebe, no rodapé, uma legenda "Siglas" com as siglas que aparecem
- * nele pela PRIMEIRA vez na apresentação. Um slide de apêndice "Siglas" lista
+ * nele e não foram explicadas nos últimos GAP slides (na 1ª vez, sempre). Um slide de apêndice "Siglas" lista
  * todas. Para acrescentar ou corrigir uma sigla, edite só a tabela abaixo:
  *   [sigla, expansão, explicação curta (opcional)]
  * Slides ignorados: os com classe "nochrome" (capa, encerramento) e a biografia (#s-bio).
@@ -41,7 +41,7 @@
     ['MAC', 'Medium Access Control', 'decide quando cada estação transmite'],
     ['PHY', 'Physical layer', 'camada física'],
     ['DCF', 'Distributed Coordination Function', 'acesso básico, sem prioridade'],
-    ['EDCA', 'Enhanced Distributed Channel Access', '4 filas de prioridade (802.11e)'],
+    ['EDCA', 'Enhanced Distributed Channel Access', '4 queues de prioridade (802.11e)'],
     ['EDCF', 'Enhanced DCF', 'nome anterior do EDCA'],
     ['HCF', 'Hybrid Coordination Function', 'função que contém o EDCA'],
     ['CSMA/CA', 'Carrier Sense Multiple Access with Collision Avoidance', 'escuta o canal e sorteia backoff'],
@@ -49,14 +49,14 @@
     ['PHB', 'Per-Hop Behavior', 'tratamento por nó de um DSCP'],
     ['EF', 'Expedited Forwarding', 'baixo atraso, DSCP 46'],
     ['MSB', 'Most Significant Bit', ''],
-    ['UP', 'User Priority', 'prioridade 0–7 que escolhe a fila'],
-    ['AC', 'Access Category', 'fila do EDCA: BK, BE, VI, VO'],
+    ['UP', 'User Priority', 'prioridade 0–7 que escolhe a queue'],
+    ['AC', 'Access Category', 'queue do EDCA: BK, BE, VI, VO'],
     ['BE', 'Best Effort', 'tráfego comum de fundo'],
     ['VO', 'Voice', 'maior prioridade; o alerta'],
     ['VI', 'Video', '2ª maior prioridade'],
     ['BK', 'Background', 'menor prioridade'],
     ['DIFS', 'DCF Interframe Space', 'espera de canal livre no DCF'],
-    ['SIFS', 'Short Interframe Space', 'menor intervalo entre quadros'],
+    ['SIFS', 'Short Interframe Space', 'menor intervalo entre frames'],
     ['AIFS', 'Arbitration Interframe Space', 'DIFS por categoria do EDCA'],
     ['AIFSN', 'AIFS Number', 'slots do AIFS'],
     ['CW', 'Contention Window', 'faixa do sorteio do backoff'],
@@ -74,7 +74,7 @@
     ['TSNCtl', 'TSN Control', 'slots estilo TSN (Feraudo et al.)'],
     ['PRP-MAC', 'Preemptive-Resume Priority MAC', 'preempção com UAV (Li et al.)'],
     ['CFC-MAC', 'Contention-Free Cooperative MAC', 'Linn et al.'],
-    ['SkipCCH', 'Skip Control Channel', 'evita rajadas CCH/SCH (Garrido et al.)'],
+    ['SkipCCH', 'Skip Control Channel', 'evita bursts CCH/SCH (Garrido et al.)'],
     ['UAV', 'Unmanned Aerial Vehicle', 'drone'],
     ['FSM', 'Finite State Machine', ''],
     ['IP', 'Internet Protocol', ''],
@@ -104,20 +104,22 @@
   const line = ([k, ex, d]) =>
     `<span><b>${k}</b> ${ex}${d ? ': ' + d : ''}</span>`;
 
+  // uma sigla volta à legenda quando a última explicação ficou a GAP slides ou mais
+  const GAP = 6;
   const slides = [...document.querySelectorAll('section.slide')];
-  const seen = new Set();
+  const last = new Map();
   const used = [];
-  for (const sec of slides) {
-    if (sec.classList.contains('nochrome') || sec.id === 's-bio') continue;
+  slides.forEach((sec, i) => {
+    if (sec.classList.contains('nochrome') || sec.id === 's-bio') return;
     const t = visible(sec);
-    const here = G.filter(([k]) => !seen.has(k) && re[k].test(t));
-    here.forEach((g) => { seen.add(g[0]); used.push(g); });
-    if (!here.length) continue;
+    const here = G.filter(([k]) => re[k].test(t) && !(last.has(k) && i - last.get(k) < GAP));
+    here.forEach((g) => { if (!last.has(g[0])) used.push(g); last.set(g[0], i); });
+    if (!here.length) return;
     const div = document.createElement('div');
     div.className = 'acr';
     div.innerHTML = '<i>Siglas</i> ' + here.map(line).join('');
     sec.appendChild(div);
-  }
+  });
   // com citação no rodapé, a legenda fica logo acima dela
   const place = () => document.querySelectorAll('section.slide > .acr').forEach((a) => {
     const c = a.parentElement.querySelector(':scope > .cite');
