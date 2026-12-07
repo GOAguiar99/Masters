@@ -476,3 +476,8 @@ table.t tr.hlb td { background: #e9f1f1; }
 .gloss { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 36px; font-size: 15px; line-height: 1.3; margin-top: -6px; }
 .gloss > div { display: flex; gap: 10px; padding: 3px 0; border-bottom: 1px solid #edf0f3; }
 .gloss > div > b { flex: 0 0 74px; color: var(--accent); }
+
+/* linha "o que está sendo comparado" sob o título dos slides de resultado */
+.cmp { position: absolute; top: 124px; left: 80px; right: 80px; text-align: right; font-size: 15px; color: #5b6573; white-space: nowrap; line-height: 1; }
+.cmp b { color: var(--teal); text-transform: uppercase; letter-spacing: .06em; font-size: 12px; font-weight: 800; margin: 0 5px 0 16px; }
+.cmp b:first-child { margin-left: 0; }
