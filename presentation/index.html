@@ -611,9 +611,9 @@
       <tr><td>Consciência periódica (<b>CAM</b>, BSM) e outros fluxos de rotina</td><td class="arr">→</td><td><b class="be">Best Effort</b> · DSCP 0 · AC_BE</td><td>carga de fundo sintética; <b>não segue a escala CAM</b>, e todo BE é suprimível (pior caso)</td></tr>
       <tr><td>Aviso de evento (<b>DENM</b>): alerta de acidente</td><td class="arr">→</td><td><b class="vo">Voice</b> · DSCP 46 (EF) · AC_VO</td><td>DSCP 46 é escolha de modelagem (RFC 4594), não regra das pilhas ITS</td></tr>
     </table>
-    <p class="small" style="margin-top:10px">Execução de <b>70 s</b>; acidente aos <b>30 s</b>. O alerta é <b>sobreposto</b>: o veículo acidentado continua enviando seu próprio BE.</p>
+    <p class="small" style="margin-top:10px">Execução de <b>70 s</b>; acidente aos <b>30 s</b>. O alerta é <b>sobreposto</b>: o veículo acidentado continua enviando seu próprio BE. <b>Cada perfil muda duas coisas juntas</b>: o BE de fundo de todos os veículos e a cadência do alerta.</p>
   </div>
-  <aside class="notes">Tráfego. Todo veículo envia multicast Best Effort com chegadas de Poisson: o intervalo exponencial é sorteado de novo antes de cada pacote. Durante a janela do acidente, o veículo acidentado também envia alertas. Cada alerta lógico é repetido algumas vezes, com um intervalo e um jitter aleatório, prática comum em broadcast robusto. Três perfis de carga: na carga alta cada veículo envia em média um pacote BE a cada 125 ms, e o alerta vem a cada 20 ms com oito cópias a 5 ms de distância. É intencionalmente um caso de estresse. Cada execução dura 70 s: o acidente acontece aos 30 s e os alertas duram 30 s. (clique) Como isso se relaciona com um sistema real? As CAMs, as mensagens periódicas de consciência, fazem parte do tráfego de rotina que disputa o canal; no modelo, essa carga é o Best Effort sintético. Mas ele não reproduz a escala das CAMs, e o modelo trata todo BE como descartável, o que é um pior caso: numa pilha real, parte desse tráfego também é relevante para a segurança. O alerta de acidente faz o papel de um DENM e é marcado com DSCP 46, que vai para a categoria Voice. O DSCP 46 é uma escolha de modelagem coerente com a RFC 4594, não uma afirmação de que as pilhas ITS reais usam EF para DENMs. Cada execução dura 70 s: o acidente acontece aos 30 s e os alertas duram 30 s. Notem que o alerta é somado: o nó acidentado continua enviando seu próprio BE. <b>~65 s</b></aside>
+  <aside class="notes">Tráfego. Todo veículo envia multicast Best Effort com chegadas de Poisson: o intervalo exponencial é sorteado de novo antes de cada pacote. Durante a janela do acidente, o veículo acidentado também envia alertas. Cada alerta lógico é repetido algumas vezes, com um intervalo e um jitter aleatório, prática comum em broadcast robusto. Três perfis de carga, low, medium e high: no high cada veículo envia em média um pacote BE a cada 125 ms, e o alerta vem a cada 20 ms com oito cópias a 5 ms de distância. É intencionalmente um caso de estresse. Cada execução dura 70 s: o acidente acontece aos 30 s e os alertas duram 30 s. (clique) Como isso se relaciona com um sistema real? As CAMs, as mensagens periódicas de consciência, fazem parte do tráfego de rotina que disputa o canal; no modelo, essa carga é o Best Effort sintético. Mas ele não reproduz a escala das CAMs, e o modelo trata todo BE como descartável, o que é um pior caso: numa pilha real, parte desse tráfego também é relevante para a segurança. O alerta de acidente faz o papel de um DENM e é marcado com DSCP 46, que vai para a categoria Voice. O DSCP 46 é uma escolha de modelagem coerente com a RFC 4594, não uma afirmação de que as pilhas ITS reais usam EF para DENMs. Cada execução dura 70 s: o acidente acontece aos 30 s e os alertas duram 30 s. Notem que o alerta é somado: o nó acidentado continua enviando seu próprio BE. <b>~65 s</b></aside>
 </section>
 
 <section class="slide" data-section="Modelo do sistema" data-time="50">
@@ -755,7 +755,7 @@
 <section class="slide" data-section="Avaliação" data-time="60">
   <h2><span class="kicker">Avaliação · Configuração</span>Execuções, métricas e a idade do alerta</h2>
   <div class="grid3">
-    <div class="card f up" data-f="1"><h3>Execuções</h3><p class="small">Uniforme: 5 políticas × 3 cargas × 2 densidades × <b>3 sementes</b>.<br>Hotspot (100 veículos): 15 configurações × 3 sementes.<br>Pesada/alta: ≈ 22 mil TX BE por execução; alerta ≈ 400 pacotes/s.</p></div>
+    <div class="card f up" data-f="1"><h3>Execuções</h3><p class="small">Uniforme: 5 políticas × 3 cargas × 2 densidades × <b>3 sementes</b>.<br>Hotspot (100 veículos): 15 configurações × 3 sementes.<br>Pesada, perfil high: ≈ 22 mil TX BE por execução; alerta ≈ 400 pacotes/s.</p></div>
     <div class="card f up" data-f="2"><h3>Métricas</h3><p class="small">Atraso médio e <b>P95</b>, jitter, alcance multicast (RX/alerta, RX/TX), descartes na MAC por AC, contadores do controlador, BE do nó acidentado.</p></div>
     <div class="card f up" data-f="3"><h3>Agregação</h3><p class="small">Média de 3 sementes com faixa mín–máx; <b>sem testes de significância</b> ⇒ verificação qualitativa do mecanismo. Δ vs <span class="pol plain">plain</span>.</p></div>
   </div>
@@ -780,7 +780,7 @@
 
 <section class="slide" data-section="Avaliação" data-time="60">
   <h2><span class="kicker">Avaliação · Visão geral</span>A resposta depende de como a carga está distribuída</h2>
-  <div class="cmp"><b>Cenário</b>uniforme e hotspot · carga alta · 100 veículos<b>Métrica</b>P95 da idade do alerta VO<b>Comparação</b>as 5 políticas, lado a lado · média de 3 sementes</div>
+  <div class="cmp"><b>Cenário</b>uniforme e hotspot · perfil high · 100 veículos<b>Métrica</b>P95 da idade do alerta VO<b>Comparação</b>as 5 políticas, lado a lado · média de 3 sementes</div>
   <div class="row">
     <div class="col">
       <h3 class="center">P95 da idade do alerta VO (ms)</h3>
@@ -813,16 +813,16 @@
     </div>
     <div style="width:470px">
       <div class="card f right" data-f="1"><h3>Uniforme</h3><p class="small">≈ 2,2 ms em <b>todas</b> as políticas, em grande parte o piso imposto pelo jitter do gerador. Só o custo para o BE muda.</p></div>
-      <div class="card hot f right" data-f="2" style="margin-top:16px"><h3>Hotspot, alta</h3><p class="small">DCF/EDCA 18,5–20 ms; <b>emergency 14,6 ms</b>: −39 % média, −21 % P95 vs DCF; −30 % cópias VO perdidas por colisão vs EDCA.</p></div>
-      <div class="card f right" data-f="3" style="margin-top:16px"><h3>Hotspot, média/baixa</h3><p class="small">Sem ganho: bursts esparsos demais; P95 ≈ 29–31 ms em todas.</p></div>
+      <div class="card hot f right" data-f="2" style="margin-top:16px"><h3>Hotspot, high</h3><p class="small">DCF/EDCA 18,5–20 ms; <b>emergency 14,6 ms</b>: −39 % média, −21 % P95 vs DCF; −30 % cópias VO perdidas por colisão vs EDCA.</p></div>
+      <div class="card f right" data-f="3" style="margin-top:16px"><h3>Hotspot, medium/low</h3><p class="small">Sem ganho: alerta a cada 75–120 ms; P95 ≈ 29–31 ms em todas.</p></div>
     </div>
   </div>
-  <aside class="notes">A resposta numa imagem, o P95 de Voice na mesma escala, com a referência de 25 ms no topo. Sob carga uniforme (clique), todas as políticas ficam em cerca de 2,2 ms: nenhuma diferença. No hotspot (clique), DCF e EDCA sobem para 18,5 a 20 ms, perto do limite de 25 ms, e só a emergency traz para baixo, a 14,6 ms: média 39% menor e P95 21% menor que o DCF, e 30% menos perdas Voice por colisão que o EDCA. Com bursts mais esparsos (clique) o ganho desaparece. Os próximos slides detalham cada parte. <b>~60 s</b></aside>
+  <aside class="notes">A resposta numa imagem, o P95 de Voice na mesma escala, com a referência de 25 ms no topo. Sob carga uniforme (clique), todas as políticas ficam em cerca de 2,2 ms: nenhuma diferença. No hotspot (clique), DCF e EDCA sobem para 18,5 a 20 ms, perto do limite de 25 ms, e só a emergency traz para baixo, a 14,6 ms: média 39% menor e P95 21% menor que o DCF, e 30% menos perdas Voice por colisão que o EDCA. Nos perfis medium e low (clique), com alertas a cada 75 a 120 ms, o ganho desaparece. Os próximos slides detalham cada parte. <b>~60 s</b></aside>
 </section>
 
 <section class="slide" data-section="Avaliação" data-time="60">
-  <h2><span class="kicker">Avaliação · Carga uniforme, 100 veículos, alta</span>Voice fica igual; o Best Effort paga</h2>
-  <div class="cmp"><b>Cenário</b>uniforme · carga alta · 100 veículos<b>Métrica</b>P95 da idade do alerta VO · P95 do atraso BE da frota<b>Comparação</b>as 5 políticas; base DCF · média de 3 sementes</div>
+  <h2><span class="kicker">Avaliação · Uniforme, 100 veículos, perfil high</span>Voice fica igual; o Best Effort paga</h2>
+  <div class="cmp"><b>Cenário</b>uniforme · perfil high · 100 veículos<b>Métrica</b>P95 da idade do alerta VO · P95 do atraso BE da frota<b>Comparação</b>as 5 políticas; base DCF · média de 3 sementes</div>
   <div class="row">
     <div class="col">
       <h3 class="center vo-t">P95 da idade do alerta VO (ms) · linear</h3>
@@ -852,7 +852,7 @@
     <p class="small f up" data-f="2"><span class="pol stable">stable</span> multiplica por 60 o P95 BE vs DCF (0,51 → 30 ms); <span class="pol guarded">guarded</span> → 3,9 ms. Bloquear <b>sem descartar</b> só acrescenta atraso.</p>
     <p class="small f up" data-f="3">O P95 BE menor da <span class="pol emergency">emergency</span> vem de <b>descarte</b>: o alcance BE cai de 8,06 para 6,93. Descartes VO na MAC ≈ 3,7 mil em todas. <b>Contenção difusa: nada sobre o que a supressão possa agir.</b></p>
   </div>
-  <aside class="notes">Carga uniforme, 100 veículos, carga alta. À esquerda: o P95 de Voice numa escala linear ampliada. Os cinco ficam a dezenas de microssegundos uns dos outros, e o EDCA nem é melhor que o DCF. À direita, em escala logarítmica: Best Effort. O stable multiplica a cauda BE por sessenta, de 0,51 para 30 ms; o guarded vai a 3,9. A emergency parece melhor que o plain, com 0,37 ms, mas só porque descarta: o atraso é medido sobre pacotes entregues, e o alcance do Best Effort cai de 8,06 para 6,93 cópias por transmissão. Com 10 veículos o padrão é o mesmo; a tabela está no backup. Os descartes Voice na MAC são os mesmos, cerca de 3.700, em toda política com QoS. Sob contenção difusa, a supressão não muda nem quantos alertas chegam nem quantos colidem. <b>~60 s</b></aside>
+  <aside class="notes">Carga uniforme, 100 veículos, perfil high. À esquerda: o P95 de Voice numa escala linear ampliada. Os cinco ficam a dezenas de microssegundos uns dos outros, e o EDCA nem é melhor que o DCF. À direita, em escala logarítmica: Best Effort. O stable multiplica a cauda BE por sessenta, de 0,51 para 30 ms; o guarded vai a 3,9. A emergency parece melhor que o plain, com 0,37 ms, mas só porque descarta: o atraso é medido sobre pacotes entregues, e o alcance do Best Effort cai de 8,06 para 6,93 cópias por transmissão. Com 10 veículos o padrão é o mesmo; a tabela está no backup. Os descartes Voice na MAC são os mesmos, cerca de 3.700, em toda política com QoS. Sob contenção difusa, a supressão não muda nem quantos alertas chegam nem quantos colidem. <b>~60 s</b></aside>
 </section>
 
 <section class="slide" data-section="Avaliação" data-time="55">
@@ -870,7 +870,7 @@
     </svg>
     <div class="col">
       <div class="f up" data-f="4">
-        <h3>Carga alta, J = 2 ms</h3>
+        <h3>Perfil high, J = 2 ms</h3>
         <div style="display:flex;height:56px;border-radius:10px;overflow:hidden;font-weight:800;color:#fff;font-size:20px">
           <div style="width:82%;background:var(--vo);display:flex;align-items:center;justify-content:center">P95 do jitter ≈ 1,8 ms</div>
           <div style="width:18%;background:var(--be);display:flex;align-items:center;justify-content:center">~0,4</div>
@@ -878,14 +878,14 @@
         <p class="small">= P95 VO observado ≈ <b>2,2 ms</b> (transferência abaixo de 1 ms por cima)</p>
       </div>
       <div class="f up mt" data-f="5">
-        <h3>Baixa/média, J = 5 ms</h3>
+        <h3>Perfis medium/low, J = 5 ms</h3>
         <p class="small" style="margin-top:0">0,9 · 5 = 4,5 ms → pisos observados ≈ <b>4,6–4,9 ms</b></p>
       </div>
       <div class="f up" data-f="6"><p class="small">Média: E[max(0, U(−2, 2))] = <b>0,5 ms</b> = metade da média VO de 0,99 ms. Perder a primeira cópia acrescenta um intervalo por perda, o que é raro no P95 sob carga difusa.</p></div>
       <div class="callout f up" data-f="7" style="font-size:23px">2,2 ms <b>não</b> é uma medida pura de acesso ao meio, e <b>nenhuma política MAC poderia alterá-lo</b>.</div>
     </div>
   </div>
-  <aside class="notes">Por que exatamente 2,2 ms para todos? Por causa do gerador. Cada cópia, inclusive a primeira, sai no máximo entre zero e uma uniforme entre menos J e J. Metade das vezes isso é zero; na outra metade é uniforme até J. Então o percentil 95 é 0,9 J. Na carga alta J é 2 ms, então 1,8 dos 2,2 ms vêm do gerador, e o canal acrescenta algumas centenas de microssegundos. Nas cargas baixa e média, J é 5 ms, dando 4,5, e observamos 4,6 a 4,9. Até a média: metade dos 0,99 ms é jitter. Então esse número não é uma medida do canal, e nenhuma política MAC conseguiria mexer nele. <b>~55 s</b></aside>
+  <aside class="notes">Por que exatamente 2,2 ms para todos? Por causa do gerador. Cada cópia, inclusive a primeira, sai no máximo entre zero e uma uniforme entre menos J e J. Metade das vezes isso é zero; na outra metade é uniforme até J. Então o percentil 95 é 0,9 J. No perfil high J é 2 ms, então 1,8 dos 2,2 ms vêm do gerador, e o canal acrescenta algumas centenas de microssegundos. Nos perfis low e medium, J é 5 ms, dando 4,5, e observamos 4,6 a 4,9. Até a média: metade dos 0,99 ms é jitter. Então esse número não é uma medida do canal, e nenhuma política MAC conseguiria mexer nele. <b>~55 s</b></aside>
 </section>
 
 <section class="slide" data-section="Avaliação" data-time="45">
@@ -925,7 +925,7 @@
     <div class="card center f up" data-f="2"><div class="small muted">Transmissões BE / execução</div><div class="big" style="font-size:50px">22 mil → 72 mil</div><div class="small">≈ ×3</div></div>
     <div class="card center f up" data-f="3"><div class="small muted">Perdas MAC atribuídas a VO (EDCA)</div><div class="big vo-t" style="font-size:50px">3,7 mil → 25 mil</div><div class="small">antes de qualquer política adaptativa</div></div>
     <div class="card f up" data-f="4"><div class="small muted center">Ocupação do canal perto do acidente</div>
-      <div style="margin-top:12px;font-size:18px">uniforme alta</div><div style="height:22px;background:#f2f0ea;border-radius:6px"><div style="width:20%;height:100%;background:var(--be);border-radius:6px"></div></div>
+      <div style="margin-top:12px;font-size:18px">uniforme, high</div><div style="height:22px;background:#f2f0ea;border-radius:6px"><div style="width:20%;height:100%;background:var(--be);border-radius:6px"></div></div>
       <div style="margin-top:8px;font-size:18px">hotspot: só os 3 nós ≈ ⅔</div><div style="height:22px;background:#f2f0ea;border-radius:6px"><div style="width:67%;height:100%;background:#f2a541;border-radius:6px"></div></div>
       <div class="small" style="margin-top:8px"><b>+ VO, BE e backoff ⇒ saturação</b></div></div>
   </div>
@@ -933,8 +933,8 @@
 </section>
 
 <section class="slide" data-section="Avaliação" data-time="60">
-  <h2><span class="kicker">Avaliação · Hotspot, carga alta, 100 veículos</span>Só a emergency recupera o serviço Voice</h2>
-  <div class="cmp"><b>Cenário</b>hotspot · carga alta · 100 veículos<b>Métrica</b>idade do alerta VO (média, P95)<b>Comparação</b>emergency vs DCF e vs EDCA · média de 3 sementes</div>
+  <h2><span class="kicker">Avaliação · Hotspot, perfil high, 100 veículos</span>Só a emergency recupera o serviço Voice</h2>
+  <div class="cmp"><b>Cenário</b>hotspot · perfil high · 100 veículos<b>Métrica</b>idade do alerta VO (média, P95)<b>Comparação</b>emergency vs DCF e vs EDCA · média de 3 sementes</div>
   <div class="row">
     <div class="col">
       <h3 class="center">Idade do alerta VO: média (ms)</h3>
@@ -967,7 +967,7 @@
     <div class="card center f up" data-f="5"><div class="big">≈ 10</div><div class="small">receptores por alerta, todas as políticas: limitado pela geometria</div></div>
   </div>
   <p class="tiny f" data-f="5" style="margin:8px 0 0">Faixas de P95 da emergency não se sobrepõem às das referências. P95 ≫ média: sucessos tardios ocasionais em janelas com muitas colisões.</p>
-  <aside class="notes">Hotspot, carga alta. Idade média do alerta: DCF, EDCA, stable e guarded em torno de 4,5 ms; emergency 2,78. P95: as referências entre 18,5 e 21 ms, a emergency em 14,6, e sua faixa entre sementes não se sobrepõe às outras. Em números: média 39% menor e P95 21% menor que o DCF, e 30% menos perdas Voice na MAC que o EDCA. O alcance fica em cerca de dez receptores por alerta em todas as políticas; isso é limitado pela geometria. A proteção reduz atraso e perdas, mas não alcança mais veículos. <b>~60 s</b></aside>
+  <aside class="notes">Hotspot, perfil high. Idade média do alerta: DCF, EDCA, stable e guarded em torno de 4,5 ms; emergency 2,78. P95: as referências entre 18,5 e 21 ms, a emergency em 14,6, e sua faixa entre sementes não se sobrepõe às outras. Em números: média 39% menor e P95 21% menor que o DCF, e 30% menos perdas Voice na MAC que o EDCA. O alcance fica em cerca de dez receptores por alerta em todas as políticas; isso é limitado pela geometria. A proteção reduz atraso e perdas, mas não alcança mais veículos. <b>~60 s</b></aside>
 </section>
 
 <section class="slide" data-section="Avaliação" data-time="55">
@@ -980,8 +980,8 @@
     .colx .lname { position:absolute; left:-150px; top:9px; font-weight:800; font-size:20px; }
     .colx .age { position:absolute; left:510px; top:9px; font-size:18px; white-space:nowrap; }
   </style>
-  <h2><span class="kicker">Avaliação · Hotspot, carga alta</span>Colisões VO: o que o −30 % significa</h2>
-  <div class="cmp"><b>Cenário</b>hotspot · carga alta · 100 veículos<b>Métrica</b>cópias VO recebidas com erro, somadas nos receptores<b>Comparação</b>emergency vs EDCA · média de 3 sementes</div>
+  <h2><span class="kicker">Avaliação · Hotspot, perfil high</span>Colisões VO: o que o −30 % significa</h2>
+  <div class="cmp"><b>Cenário</b>hotspot · perfil high · 100 veículos<b>Métrica</b>cópias VO recebidas com erro, somadas nos receptores<b>Comparação</b>emergency vs EDCA · média de 3 sementes</div>
   <div class="row">
     <div class="col" style="flex:1.25">
       <div class="callout blue f up" data-f="1" style="font-size:21px;padding:12px 20px">Cada alerta sai em <b>8 cópias</b> multicast (a cada ~5 ms). Sem ACK, uma cópia que colide num receptor simplesmente se perde. O receptor <b>aceita a primeira</b> que chegar íntegra e descarta as outras.</div>
@@ -1014,8 +1014,8 @@
 </section>
 
 <section class="slide" data-section="Avaliação" data-time="60">
-  <h2><span class="kicker">Avaliação · Distribuição do atraso Voice (carga alta, 100 veículos)</span>Onde a emergency ganha: na primeira cópia</h2>
-  <div class="cmp"><b>Cenário</b>uniforme × hotspot · carga alta · 100 veículos<b>Métrica</b>distribuição da idade do alerta VO<b>Comparação</b>as 5 políticas sobrepostas · média de 3 sementes</div>
+  <h2><span class="kicker">Avaliação · Distribuição do atraso Voice (perfil high, 100 veículos)</span>Onde a emergency ganha: na primeira cópia</h2>
+  <div class="cmp"><b>Cenário</b>uniforme × hotspot · perfil high · 100 veículos<b>Métrica</b>distribuição da idade do alerta VO<b>Comparação</b>as 5 políticas sobrepostas · média de 3 sementes</div>
   <div class="center"><img src="assets/fig_11_densidade_atraso_vo.png" class="f zoom" data-f="1" style="height:470px;border-radius:12px;border:1px solid var(--faint);background:#fff"></div>
   <div class="grid2 mt">
     <p class="small f up" data-f="2"><b>(a) Uniforme:</b> as cinco curvas coincidem. Pico em ≈ 0,25 ms = cópia sem deslocamento, recebida de primeira; platô até 2 ms = deslocamento do gerador. É o piso de 2,2 ms.</p>
@@ -1025,8 +1025,8 @@
 </section>
 
 <section class="slide" data-section="Avaliação" data-time="60">
-  <h2><span class="kicker">Avaliação · Hotspot, carga alta</span>Por que stable e guarded não ajudam</h2>
-  <div class="cmp"><b>Cenário</b>hotspot · carga alta · 100 veículos<b>Métrica</b>acesso BE ao canal (% do DCF) · atraso BE do nó acidentado<b>Comparação</b>as 5 políticas; base DCF = 100 % · média de 3 sementes</div>
+  <h2><span class="kicker">Avaliação · Hotspot, perfil high</span>Por que stable e guarded não ajudam</h2>
+  <div class="cmp"><b>Cenário</b>hotspot · perfil high · 100 veículos<b>Métrica</b>acesso BE ao canal (% do DCF) · atraso BE do nó acidentado<b>Comparação</b>as 5 políticas; base DCF = 100 % · média de 3 sementes</div>
   <div class="callout f up" data-f="1" style="font-size:23px"><span class="pol stable">stable</span>/<span class="pol guarded">guarded</span> só adiam o BE que <b>chega</b> durante a proteção. Uma queue BE que <b>já disputa</b> o canal continua pedindo acesso após cada transmissão, como no INET original.</div>
   <div class="row mt">
     <div class="col f up" data-f="2">
@@ -1059,36 +1059,37 @@
 </section>
 
 <section class="slide" data-section="Avaliação" data-time="50">
-  <h2><span class="kicker">Avaliação · Hotspot</span>O ganho exige bursts de alerta densos</h2>
-  <div class="cmp"><b>Cenário</b>hotspot · 3 cadências de alerta · 100 veículos<b>Métrica</b>Δ idade do alerta VO (média, P95)<b>Comparação</b>emergency vs DCF · média de 3 sementes</div>
+  <h2><span class="kicker">Avaliação · Hotspot</span>O ganho só aparece no perfil high</h2>
+  <div class="cmp"><b>Cenário</b>hotspot · perfis high, medium, low · 100 veículos<b>Métrica</b>Δ idade do alerta VO (média, P95)<b>Comparação</b>emergency vs DCF · média de 3 sementes</div>
   <div class="row">
     <div class="col f up" data-f="1">
-      <div class="div-row"><div></div><div class="center small muted">Δ média VO (emergency vs DCF)</div><div class="center small muted">Δ P95 VO (emergency vs DCF)</div></div>
-      <div class="div-row"><div class="lbl">alta<small>20 ms × 8 cópias</small></div>
+      <div class="div-row"><div class="small muted" style="align-self:end">perfil · alerta a cada</div><div class="center small muted">Δ média VO (emergency vs DCF)</div><div class="center small muted">Δ P95 VO (emergency vs DCF)</div></div>
+      <div class="div-row"><div class="lbl">high<small>20 ms × 8 cópias</small></div>
         <div class="div-track"><i class="neg" style="--w:39%"></i><span style="left:14%;color:#fff;z-index:1">−39 %</span></div>
         <div class="div-track"><i class="neg" style="--w:21%"></i><span style="left:9%;color:var(--ok)">−21 %</span></div></div>
-      <div class="div-row"><div class="lbl">média<small>75 ms × 4 cópias</small></div>
+      <div class="div-row"><div class="lbl">medium<small>75 ms × 4 cópias</small></div>
         <div class="div-track"><i class="pos" style="--w:10%"></i><span style="left:63%;color:var(--vo)">+10 %</span></div>
         <div class="div-track"><i class="pos" style="--w:5%"></i><span style="left:58%;color:var(--vo)">+5 %</span></div></div>
-      <div class="div-row"><div class="lbl">baixa<small>120 ms × 3 cópias</small></div>
+      <div class="div-row"><div class="lbl">low<small>120 ms × 3 cópias</small></div>
         <div class="div-track"><i class="pos" style="--w:16%"></i><span style="left:69%;color:var(--vo)">+16 %</span></div>
         <div class="div-track"><i class="pos" style="--w:0.5%"></i><span style="left:54%;color:var(--muted)">+0 %</span></div></div>
     </div>
     <div style="width:470px"><img src="assets/fig_09_hotspot_vo_p95_by_load_highway_heavy.svg" class="f zoom" data-f="2" style="width:100%;border-radius:12px;border:1px solid var(--faint)"></div>
   </div>
-  <p class="small f up" data-f="2" style="margin:10px 0 0">Na média/baixa o P95 VO fica em <b>≈ 29–31 ms para DCF e emergency</b> (inclui o piso de 4,5 ms do jitter do gerador), <b>acima</b> da referência de 25 ms.</p>
+  <p class="small f up" data-f="2" style="margin:10px 0 0">Em medium/low o P95 VO fica em <b>≈ 29–31 ms para DCF e emergency</b> (inclui o piso de 4,5 ms do jitter do gerador), <b>acima</b> da referência de 25 ms.</p>
   <p class="small f up" data-f="4" style="margin:10px 0 0">Observação dos dados (não discutida no texto): nesses perfis o próprio <b>EDCA fica pior que o DCF</b> na média VO, <b>6,3–6,9 vs 5,5–5,8 ms</b>, com faixas entre sementes sem sobreposição.</p>
-  <div class="callout f up" data-f="3" style="margin-top:16px">Média/baixa: o ciclo de trabalho do bloqueio cai para <b>≈ ⅓ ou menos</b>; os emissores pesados reocupam os intervalos entre bloqueios. O Voice só melhora quando <b>as duas</b> condições valem: carga <b>concentrada</b> perto do acidente <b>e</b> alertas <b>frequentes o bastante</b> para manter a proteção ativa.</div>
-  <aside class="notes">O ganho depende da frequência dos alertas. Com o perfil alto, 20 ms e oito cópias, a emergency dá menos 39 e menos 21%. Com os perfis médio e baixo, o ciclo de trabalho do bloqueio cai para um terço ou menos, os emissores pesados reocupam os intervalos, e a emergency chega a aumentar a média em 10 e 16%. Notem na figura que, nesses perfis, o P95 fica em 29 a 31 ms para as duas políticas, acima dos 25 ms de referência. Então o Voice só melhora quando duas coisas valem juntas: carga concentrada perto do acidente e alertas frequentes o bastante para manter a proteção ligada. (clique) Uma observação dos dados que não está no texto: nesses perfis esparsos o próprio EDCA fica pior que o DCF na média Voice, cerca de 6,3 a 6,9 contra 5,5 a 5,8 ms, sem sobreposição entre sementes. Não investiguei a causa; uma hipótese é que a janela curta do Voice, 0 a 3, faz as cópias do alerta colidirem mais entre si. <b>~50 s</b></aside>
+  <p class="tiny f" data-f="4" style="margin:6px 0 0">Atenção: medium/low mudam <b>juntos</b> a cadência do alerta e o BE de fundo da frota (os 3 emissores do hotspot ficam iguais). O estudo não separa os dois efeitos.</p>
+  <div class="callout f up" data-f="3" style="margin-top:16px">Em medium/low, o ciclo de trabalho do bloqueio cai para <b>≈ ⅓ ou menos</b>; os emissores pesados reocupam os intervalos entre bloqueios. O Voice só melhora quando <b>as duas</b> condições valem: carga <b>concentrada</b> perto do acidente <b>e</b> alertas <b>frequentes o bastante</b> para manter a proteção ativa.</div>
+  <aside class="notes">O ganho depende da frequência dos alertas. Com o perfil alto, 20 ms e oito cópias, a emergency dá menos 39 e menos 21%. Com os perfis médio e baixo, o ciclo de trabalho do bloqueio cai para um terço ou menos, os emissores pesados reocupam os intervalos, e a emergency chega a aumentar a média em 10 e 16%. Notem na figura que, nesses perfis, o P95 fica em 29 a 31 ms para as duas políticas, acima dos 25 ms de referência. Então o Voice só melhora quando duas coisas valem juntas: carga concentrada perto do acidente e alertas frequentes o bastante para manter a proteção ligada. (clique) Uma observação dos dados que não está no texto: em medium/low o próprio EDCA fica pior que o DCF na média Voice, cerca de 6,3 a 6,9 contra 5,5 a 5,8 ms, sem sobreposição entre sementes. Não investiguei a causa; uma hipótese é que a janela curta do Voice, 0 a 3, faz as cópias do alerta colidirem mais entre si. <b>~50 s</b></aside>
 </section>
 
 <section class="slide" data-section="Avaliação" data-time="70">
   <h2><span class="kicker">Avaliação · Síntese</span>Onde o modelo supera o EDCA, e por quê</h2>
-  <div class="cmp"><b>Cenário</b>uniforme e hotspot · densos e esparsos<b>Métrica</b>idade do alerta VO<b>Comparação</b>emergency vs EDCA, salvo indicado · média de 3 sementes</div>
+  <div class="cmp"><b>Cenário</b>uniforme e hotspot · perfis high e medium/low<b>Métrica</b>idade do alerta VO<b>Comparação</b>emergency vs EDCA, salvo indicado · média de 3 sementes</div>
   <div class="row">
     <div style="width:640px" class="f left" data-f="1">
       <table class="t">
-        <tr><th>Cenário</th><th>Alertas densos<br><span style="font-weight:400;font-size:15px">20 ms × 8 cópias</span></th><th>Alertas esparsos<br><span style="font-weight:400;font-size:15px">75–120 ms × 3–4 cópias</span></th></tr>
+        <tr><th>Cenário</th><th>Perfil high<br><span style="font-weight:400;font-size:15px">alerta a cada 20 ms × 8 cópias</span></th><th>Perfis medium/low<br><span style="font-weight:400;font-size:15px">alerta a cada 75–120 ms × 3–4</span></th></tr>
         <tr><td><b>Uniforme</b></td><td>= EDCA<br><span class="tiny">P95 ≈ 2,2 ms em todas</span></td><td>= EDCA<br><span class="tiny">P95 ≈ 4,6–4,9 ms em todas</span></td></tr>
         <tr><td><b>Hotspot</b></td><td style="background:#e1f4ec"><b style="color:var(--ok)">emergency melhor</b><br><span class="small">P95 EDCA 20,0 → <b>14,6 ms</b></span></td><td>sem ganho<br><span class="tiny">média ≈ EDCA (−6 % / +1 %); +10 % / +16 % vs DCF</span></td></tr>
       </table>
@@ -1099,22 +1100,22 @@
       <p class="tiny" style="margin-top:10px">stable e guarded nunca superam o EDCA. Custo da emergency no hotspot: ≈ 16,1 mil frames BE descartados por execução.</p>
     </div>
     <div class="col">
-      <h3 class="f" data-f="2">Por que só no hotspot com alertas densos</h3>
+      <h3 class="f" data-f="2">Por que só no hotspot com perfil high</h3>
       <ol class="small" style="padding-left:1.1em;margin-top:6px">
         <li class="f up" data-f="2">3 vizinhos com queue sempre cheia ocupam ≈ ⅔ do canal: competidores com backoff <b>congelado</b>, prontos para sair antes do VO.</li>
         <li class="f up" data-f="3">Um alerta a cada 20 ms mantém a proteção <b>quase sempre ativa</b> nesses vizinhos.</li>
         <li class="f up" data-f="4">A emergency <b>descarta BE novo e devolve o canal</b> ganho por BE: o acesso dos 3 emissores cai de 78 % para 61 %.</li>
         <li class="f up" data-f="5">Menos competidores na hora da primeira cópia: mediana da idade do alerta <b>2,0 → 0,83 ms</b>.</li>
       </ol>
-      <div class="callout gray f up" data-f="6" style="font-size:21px;margin-top:10px"><b>Uniforme:</b> ≈ 100 emissores pequenos, nada a suprimir; o VO já vence quase sempre (o P95 é o deslocamento do gerador). <b>Esparso:</b> a proteção desliga entre alertas e os vizinhos reocupam o canal.</div>
+      <div class="callout gray f up" data-f="6" style="font-size:21px;margin-top:10px"><b>Uniforme:</b> ≈ 100 emissores pequenos, nada a suprimir; o VO já vence quase sempre (o P95 é o deslocamento do gerador). <b>medium/low:</b> alertas a cada 75–120 ms; a proteção desliga entre alertas e os vizinhos reocupam o canal.</div>
     </div>
   </div>
-  <aside class="notes">Juntando tudo: onde o modelo é melhor que o EDCA? Na tabela, os quatro casos. Com carga uniforme, alertas densos ou esparsos, todas as políticas são iguais ao EDCA. No hotspot com alertas esparsos também não há ganho. O único quadrado verde é o hotspot com alertas densos: lá a emergency leva o P95 de 20 para 14,6 ms, 27% menos que o EDCA, e reduz as colisões de Voice em 30%. stable e guarded nunca superam o EDCA. Por que só ali? Primeiro, os três vizinhos com queue sempre cheia ocupam dois terços do canal e têm contadores de backoff congelados, prontos para sair antes do alerta. Segundo, com um alerta a cada 20 ms a proteção fica quase sempre ligada neles. Terceiro, a emergency descarta Best Effort novo e devolve o canal quando um Best Effort ganha, e o acesso desses emissores cai de 78 para 61%. Quarto, com menos competidores, mais primeiras cópias passam, e a mediana cai de 2 para 0,83 ms. Com carga uniforme não há o que suprimir, e com alertas esparsos a proteção desliga entre um alerta e outro. O preço é descartar cerca de 16 mil frames Best Effort por execução. <b>~70 s</b></aside>
+  <aside class="notes">Juntando tudo: onde o modelo é melhor que o EDCA? Na tabela, os quatro casos. Com carga uniforme, em qualquer perfil, todas as políticas são iguais ao EDCA. No hotspot nos perfis medium e low também não há ganho. O único quadrado verde é o hotspot no perfil high: lá a emergency leva o P95 de 20 para 14,6 ms, 27% menos que o EDCA, e reduz as colisões de Voice em 30%. stable e guarded nunca superam o EDCA. Por que só ali? Primeiro, os três vizinhos com queue sempre cheia ocupam dois terços do canal e têm contadores de backoff congelados, prontos para sair antes do alerta. Segundo, com um alerta a cada 20 ms a proteção fica quase sempre ligada neles. Terceiro, a emergency descarta Best Effort novo e devolve o canal quando um Best Effort ganha, e o acesso desses emissores cai de 78 para 61%. Quarto, com menos competidores, mais primeiras cópias passam, e a mediana cai de 2 para 0,83 ms. Com carga uniforme não há o que suprimir, e nos perfis medium e low a proteção desliga entre um alerta e outro. O preço é descartar cerca de 16 mil frames Best Effort por execução. <b>~70 s</b></aside>
 </section>
 
 <section class="slide" data-section="Avaliação" data-time="45">
-  <h2><span class="kicker">Avaliação · Custo</span>Proteção vs. custo no espaço Δ (vs DCF, carga alta)</h2>
-  <div class="cmp"><b>Cenário</b>uniforme e hotspot · carga alta · 100 veículos<b>Métrica</b>Δ P95 VO × Δ P95 BE da frota<b>Comparação</b>cada política vs DCF · média de 3 sementes</div>
+  <h2><span class="kicker">Avaliação · Custo</span>Proteção vs. custo no espaço Δ (vs DCF, perfil high)</h2>
+  <div class="cmp"><b>Cenário</b>uniforme e hotspot · perfil high · 100 veículos<b>Métrica</b>Δ P95 VO × Δ P95 BE da frota<b>Comparação</b>cada política vs DCF · média de 3 sementes</div>
   <div class="row" style="align-items:center">
     <img src="assets/fig_04_vo_gain_vs_be_cost_highway_heavy.svg" class="f zoom" data-f="1" style="height:640px;border-radius:12px;border:1px solid var(--faint)">
     <div class="col">
@@ -1144,10 +1145,10 @@
   <div class="grid3">
     <div class="card f up" data-f="1"><div class="big" style="color:var(--plain)">1</div><h3 class="mt">Carga uniforme: nenhum ganho de Voice</h3><p class="small">P95 VO ≈ 2,2 ms para toda política com 100 veículos. O EDCA não é melhor que o DCF; os 2,21 da emergency vs ≈ 2,24 ms são uma diferença pequena demais para importar.</p></div>
     <div class="card f up" data-f="2"><div class="big" style="color:var(--stable)">2</div><h3 class="mt">…apenas custo para o BE</h3><p class="small"><span class="pol stable">stable</span> 0,51 → 30 ms de P95 BE; <span class="pol guarded">guarded</span> 3,9 ms; emergency 0,37 ms descartando ≈ 2,5 mil frames. Mesmo padrão com 10 veículos.</p></div>
-    <div class="card hot f up" data-f="3"><div class="big" style="color:var(--emergency)">3</div><h3 class="mt">Carga concentrada: a emergency ajuda</h3><p class="small">−39 % na média / −21 % no P95 da idade do alerta vs DCF; −30 % de perdas VO por colisão vs EDCA. Ganho vem de <b>mais primeiras cópias entregues</b> (mediana 2,0 → 0,83 ms). Custo: ≈ 16 mil descartes BE. Exige <b>concentração + bursts densos</b>.</p></div>
+    <div class="card hot f up" data-f="3"><div class="big" style="color:var(--emergency)">3</div><h3 class="mt">Carga concentrada: a emergency ajuda</h3><p class="small">−39 % na média / −21 % no P95 da idade do alerta vs DCF; −30 % de perdas VO por colisão vs EDCA. Ganho vem de <b>mais primeiras cópias entregues</b> (mediana 2,0 → 0,83 ms). Custo: ≈ 16 mil descartes BE. Exige <b>concentração + perfil high (alerta a cada 20 ms)</b>.</p></div>
   </div>
   <div class="callout mt2 f up" data-f="4" style="font-size:30px">O resultado negativo moldou o trabalho: se a proteção ajuda ou não <b>depende de como a carga está distribuída em torno do acidente</b>.</div>
-  <aside class="notes">Três resultados. Um: sob carga uniforme, nenhuma política melhora o Voice; tudo fica em 2,2 ms. Dois: nesse caso as políticas só diferem no custo para o Best Effort. Três: quando a carga é concentrada perto do acidente e os alertas são densos, a preempção emergency ajuda: média 39% menor, P95 21% menor, 30% menos perdas por colisão, porque mais primeiras cópias passam, ao preço de uns 16 mil frames descartados. A resposta geral é condicional: depende de como a carga está distribuída em torno do acidente. <b>~55 s</b></aside>
+  <aside class="notes">Três resultados. Um: sob carga uniforme, nenhuma política melhora o Voice; tudo fica em 2,2 ms. Dois: nesse caso as políticas só diferem no custo para o Best Effort. Três: quando a carga é concentrada perto do acidente e os alertas são frequentes (perfil high), a preempção emergency ajuda: média 39% menor, P95 21% menor, 30% menos perdas por colisão, porque mais primeiras cópias passam, ao preço de uns 16 mil frames descartados. A resposta geral é condicional: depende de como a carga está distribuída em torno do acidente. <b>~55 s</b></aside>
 </section>
 
 <section class="slide" data-section="Conclusão" data-time="55">
@@ -1157,19 +1158,19 @@
     <div class="card f up" data-f="2"><h3>⚡ Escalonar sob demanda</h3><p class="small">Descartar só quando o <b>acidente ocorre numa área congestionada</b> e os alertas são frequentes; desligar depois. Um gatilho de <b>ciclo de trabalho</b> (cadência × janela) poderia decidir isso em tempo de execução.</p></div>
     <div class="card f up" data-f="3"><h3>🔒 Proteger o gatilho</h3><p class="small">Cada frame Voice ouvido reabre a janela: um nó que não para de enviar mantém os vizinhos bloqueados. Exige <b>autenticação, limitação de taxa e plausibilidade</b>.</p></div>
   </div>
-  <h3 class="mt2 f" data-f="4">P95 de Voice contra a referência de 25 ms da TS 22.186</h3>
+  <h3 class="mt2 f" data-f="4">P95 da idade do alerta VO contra a referência de 25 ms da TS 22.186</h3>
   <div class="gauge" style="height:190px;margin-top:20px">
     <div class="axis" style="background:linear-gradient(90deg,#d7efe3 0%,#fbeac2 55%,#f9d0c8 71.4%,#f2a59b 100%)"></div>
     <div class="tick" style="left:0">0</div><div class="tick" style="left:14.29%">5</div><div class="tick" style="left:28.57%">10</div><div class="tick" style="left:42.86%">15</div><div class="tick" style="left:57.14%">20</div><div class="tick" style="left:71.43%">25</div><div class="tick" style="left:85.71%">30</div><div class="tick" style="left:100%">35 ms</div>
-    <div class="mk f" data-f="4" style="--x:6.3%;color:var(--ok)"><span>uniforme alta 2,2</span><i></i></div>
-    <div class="mk f" data-f="4" style="--x:13.7%;color:var(--ok);top:70px"><i style="height:62px"></i><span>uniforme baixa/média 4,6–4,9</span></div>
-    <div class="mk f" data-f="5" style="--x:55%;color:var(--vo)"><span>DCF/EDCA hotspot alta 18,5–20</span><i></i></div>
-    <div class="mk f" data-f="6" style="--x:41.7%;color:var(--accent);top:70px"><i style="height:62px"></i><span>emergency hotspot alta 14,6</span></div>
+    <div class="mk f" data-f="4" style="--x:6.3%;color:var(--ok)"><span>uniforme high 2,2</span><i></i></div>
+    <div class="mk f" data-f="4" style="--x:13.7%;color:var(--ok);top:70px"><i style="height:62px"></i><span>uniforme medium/low 4,6–4,9</span></div>
+    <div class="mk f" data-f="5" style="--x:55%;color:var(--vo)"><span>DCF/EDCA hotspot high 18,5–20</span><i></i></div>
+    <div class="mk f" data-f="6" style="--x:41.7%;color:var(--accent);top:70px"><i style="height:62px"></i><span>emergency hotspot high 14,6</span></div>
     <div class="mk f" data-f="4" style="--x:71.43%;color:var(--navy)"><span>25 ms</span><i></i></div>
-    <div class="mk f" data-f="7" style="--x:85.7%;color:#7a1f1f;top:70px"><i style="height:62px"></i><span>hotspot esparso 29–31 (todas)</span></div>
+    <div class="mk f" data-f="7" style="--x:85.7%;color:#7a1f1f;top:70px"><i style="height:62px"></i><span>hotspot medium/low 29–31 (todas)</span></div>
   </div>
-  <p class="tiny f" data-f="7" style="margin-top:6px">Na carga uniforme, quase todo o P95 é o <b>deslocamento do gerador</b> (≈ 1,8 dos 2,2 ms com J = 2 ms; ≈ 4,5 ms com J = 5 ms), não o canal. Com alertas esparsos, o hotspot passa dos 25 ms em <b>todas</b> as políticas.</p>
-  <aside class="notes">Para quem projeta o sistema: marque os alertas com DSCP 46 e mapeie explicitamente para Voice; sob carga uniforme isso é barato, mas sob carga concentrada o EDCA em si elevou muito o atraso do Best Effort, então é preciso medir. Escalone para descarte só quando o acidente ocorre numa área congestionada e os alertas são frequentes; um gatilho de ciclo de trabalho poderia decidir isso sozinho. E proteja o gatilho: cada frame Voice ouvido reabre a janela, então um nó defeituoso ou malicioso poderia manter os vizinhos bloqueados. Contra a referência de 25 ms: sob carga uniforme o P95 fica em 2,2 ms na carga alta e 4,6 a 4,9 ms nas outras, mas quase tudo isso é o deslocamento do gerador, não o canal; ali o risco real é o custo para o Best Effort. No hotspot com alertas densos, DCF e EDCA chegam perto do limite, 18,5 a 20 ms, e a emergency traz para 14,6. E com alertas esparsos o hotspot passa dos 25 ms em todas as políticas, inclusive a emergency. É uma medida na camada MAC, não uma afirmação sobre desfechos de acidentes. <b>~55 s</b></aside>
+  <p class="tiny f" data-f="7" style="margin-top:6px">Na carga uniforme, quase todo o P95 é o <b>deslocamento do gerador</b> (≈ 1,8 dos 2,2 ms com J = 2 ms; ≈ 4,5 ms com J = 5 ms), não o canal. Nos perfis medium/low, o hotspot passa dos 25 ms em <b>todas</b> as políticas.</p>
+  <aside class="notes">Para quem projeta o sistema: marque os alertas com DSCP 46 e mapeie explicitamente para Voice; sob carga uniforme isso é barato, mas sob carga concentrada o EDCA em si elevou muito o atraso do Best Effort, então é preciso medir. Escalone para descarte só quando o acidente ocorre numa área congestionada e os alertas são frequentes; um gatilho de ciclo de trabalho poderia decidir isso sozinho. E proteja o gatilho: cada frame Voice ouvido reabre a janela, então um nó defeituoso ou malicioso poderia manter os vizinhos bloqueados. Contra a referência de 25 ms: sob carga uniforme o P95 fica em 2,2 ms no perfil high e 4,6 a 4,9 ms nos outros, mas quase tudo isso é o deslocamento do gerador, não o canal; ali o risco real é o custo para o Best Effort. No hotspot, perfil high, DCF e EDCA chegam perto do limite, 18,5 a 20 ms, e a emergency traz para 14,6. E nos perfis medium e low o hotspot passa dos 25 ms em todas as políticas, inclusive a emergency. É uma medida na camada MAC, não uma afirmação sobre desfechos de acidentes. <b>~55 s</b></aside>
 </section>
 
 <section class="slide" data-section="Conclusão" data-time="50">
@@ -1184,13 +1185,13 @@
     <div class="col">
       <div class="grid2">
         <div class="card f up" data-f="2"><h3>Evidência mais forte</h3><p class="small">Mais sementes + ICs/testes; fading, shadowing, efeito captura; varreduras contínuas de densidade/carga; escalas CAM/DENM; múltiplos saltos; vínculo com um prazo de segurança.</p></div>
-        <div class="card f up" data-f="3"><h3>Comparações e parâmetros</h3><p class="small"><b>Descartar × devolver o grant</b>, separados; <b>corte de BE sem gatilho</b> (controle); EDCA × DCF no hotspot esparso. EDCA adaptativo, DCC, sidelink.</p></div>
-        <div class="card hot f up" data-f="4"><h3>Gatilho em malha fechada</h3><p class="small">Critério de ciclo de trabalho (cadência de alertas × janela de bloqueio) para ligar a emergency só onde compensa. O bloqueio preditivo antecipado não mostrou benefício com bursts esparsos.</p></div>
+        <div class="card f up" data-f="3"><h3>Comparações e parâmetros</h3><p class="small"><b>Descartar × devolver o grant</b>, separados; <b>corte de BE sem gatilho</b> (controle); EDCA × DCF no hotspot medium/low. EDCA adaptativo, DCC, sidelink.</p></div>
+        <div class="card hot f up" data-f="4"><h3>Gatilho em malha fechada</h3><p class="small">Critério de ciclo de trabalho (cadência de alertas × janela de bloqueio) para ligar a emergency só onde compensa. O bloqueio preditivo antecipado não mostrou benefício em medium/low.</p></div>
         <div class="card f up" data-f="5"><h3>Segurança e implantação</h3><p class="small"><b>Autenticar o gatilho</b>: um frame VO forjado ou um DSCP 46 indevido bloqueia o BE dos vizinhos (DoS). Assinaturas IEEE&nbsp;1609.2 / ETSI&nbsp;TS&nbsp;103&nbsp;097 e seu custo. Justiça por veículo, HIL.</p></div>
       </div>
     </div>
   </div>
-  <aside class="notes">Publicações: o artigo do SBESC 2026 é o precursor direto, com a campanha anterior que esta dissertação substitui; o SBESC 2025 foi o precursor de TSN sem fio; a próxima meta é um full paper em periódico consolidando os resultados completos da dissertação; e o artefato é público. Trabalhos futuros: estatística mais forte e modelos de rádio e tráfego mais ricos; ablações e as comparações que faltam: separar o descarte da devolução do grant, um corte de Best Effort sem gatilho como controle, entender por que o EDCA perde do DCF no hotspot esparso, e comparar com o DCC; um trigger de ciclo em malha fechada, o próximo passo mais direto; e segurança: hoje um único frame Voice ouvido abre a proteção, então um nó malicioso que forje frames Voice ou marque DSCP 46 sem acidente consegue bloquear o Best Effort dos vizinhos, uma negação de serviço. O caminho é autenticar o gatilho com as assinaturas das pilhas V2X, IEEE 1609.2 e ETSI TS 103 097, e medir o custo delas em bytes e em latência de verificação. Ficam ainda justiça por veículo e validação em bancada de testes. <b>~50 s</b></aside>
+  <aside class="notes">Publicações: o artigo do SBESC 2026 é o precursor direto, com a campanha anterior que esta dissertação substitui; o SBESC 2025 foi o precursor de TSN sem fio; a próxima meta é um full paper em periódico consolidando os resultados completos da dissertação; e o artefato é público. Trabalhos futuros: estatística mais forte e modelos de rádio e tráfego mais ricos; ablações e as comparações que faltam: separar o descarte da devolução do grant, um corte de Best Effort sem gatilho como controle, entender por que o EDCA perde do DCF no hotspot medium e low, e comparar com o DCC; um trigger de ciclo em malha fechada, o próximo passo mais direto; e segurança: hoje um único frame Voice ouvido abre a proteção, então um nó malicioso que forje frames Voice ou marque DSCP 46 sem acidente consegue bloquear o Best Effort dos vizinhos, uma negação de serviço. O caminho é autenticar o gatilho com as assinaturas das pilhas V2X, IEEE 1609.2 e ETSI TS 103 097, e medir o custo delas em bytes e em latência de verificação. Ficam ainda justiça por veículo e validação em bancada de testes. <b>~50 s</b></aside>
 </section>
 
 <section class="slide formal-title nochrome" data-section="Conclusão" data-time="20">
@@ -1199,7 +1200,7 @@
     <div class="q">Obrigado!</div>
     <div style="font-size:34px;color:var(--teal);margin-top:6px">Perguntas?</div>
     <div class="rule"></div>
-    <p style="font-size:24px;color:#3c4a4a;max-width:1100px;margin:28px auto 0">A priorização ciente de acidente melhora de forma mensurável o atraso e a integridade dos frames Voice <b>onde o congestionamento perto do acidente é concentrado e os bursts são densos</b>, como um <b>passo de escalonamento limitado</b> cujo custo para o tráfego comum precisa ser reconhecido.</p>
+    <p style="font-size:24px;color:#3c4a4a;max-width:1100px;margin:28px auto 0">A priorização ciente de acidente melhora de forma mensurável o atraso e a integridade dos frames Voice <b>onde o congestionamento perto do acidente é concentrado e os alertas são frequentes</b>, como um <b>passo de escalonamento limitado</b> cujo custo para o tráfego comum precisa ser reconhecido.</p>
   </div>
   <div class="people" style="top:640px"><div class="author">Gabriel de Oliveira Aguiar</div><span style="font-size:24px">aguiar@lisha.ufsc.br</span><div class="lab">UFSC · PPGCC · LISHA</div></div>
   <div class="place"><span class="mono" style="font-size:19px">github.com/GOAguiar99/veins-inet-qos</span></div>
@@ -1207,7 +1208,7 @@
 </section>
 
 <section class="slide" data-section="Apêndice" data-time="0">
-  <h2><span class="kicker">Backup A</span>Densidade pesada, carga uniforme alta: tabela completa</h2>
+  <h2><span class="kicker">Backup A</span>Densidade pesada, uniforme, perfil high: tabela completa</h2>
   <table class="t compact">
     <tr><th>Política</th><th class="num">Média VO</th><th class="num">P95 VO</th><th class="num">Jitter VO</th><th class="num">RX/alerta VO</th><th class="num">Média BE</th><th class="num">P95 BE</th><th class="num">Jitter BE</th><th class="num">RX/TX BE</th></tr>
     <tr><td>Plain</td><td class="num">0,991</td><td class="num">2,249</td><td class="num">1,024</td><td class="num">9,954</td><td class="num">0,387</td><td class="num">0,511</td><td class="num">0,035</td><td class="num">8,057</td></tr>
@@ -1216,22 +1217,22 @@
     <tr><td>Guarded</td><td class="num">0,998</td><td class="num">2,241</td><td class="num">1,029</td><td class="num">9,954</td><td class="num">0,896</td><td class="num">3,889</td><td class="num">0,669</td><td class="num">7,655</td></tr>
     <tr><td>Emergency</td><td class="num">0,952</td><td class="num">2,211</td><td class="num">0,979</td><td class="num">9,954</td><td class="num">0,432</td><td class="num">0,369</td><td class="num">0,120</td><td class="num">6,927</td></tr>
   </table>
-  <p class="tiny">100 veículos, médias de três execuções, atrasos/jitter em ms. Faixas por semente na dissertação, tabela de atraso, jitter e multicast alcance em densidade pesada e carga alta.</p>
+  <p class="tiny">100 veículos, médias de três execuções, atrasos/jitter em ms. Faixas por semente na dissertação, tabela de atraso, jitter e multicast alcance em densidade pesada e perfil high.</p>
   <h3 class="mt2">P95 BE (ms) por regime de carga oferecida</h3>
   <table class="t compact">
     <tr><th>Carga</th><th class="num">Plain</th><th class="num">EDCA</th><th class="num">Stable</th><th class="num">Guarded</th><th class="num">Emergency</th></tr>
-    <tr><td>frota · baixa</td><td class="num">0,217</td><td class="num">0,217</td><td class="num">0,323</td><td class="num">0,217</td><td class="num">0,217</td></tr>
-    <tr><td>frota · média</td><td class="num">0,297</td><td class="num">0,297</td><td class="num">2,081</td><td class="num">0,357</td><td class="num">0,297</td></tr>
-    <tr><td>frota · alta</td><td class="num">0,511</td><td class="num">0,524</td><td class="num">30,491</td><td class="num">3,889</td><td class="num">0,369</td></tr>
-    <tr><td>nó acidentado · baixa</td><td class="num">0,217</td><td class="num">0,217</td><td class="num">0,708</td><td class="num">1,357</td><td class="num">0,217</td></tr>
-    <tr><td>nó acidentado · média</td><td class="num">0,297</td><td class="num">0,335</td><td class="num">3,040</td><td class="num">2,323</td><td class="num">0,297</td></tr>
-    <tr><td>nó acidentado · alta</td><td class="num">0,631</td><td class="num">0,772</td><td class="num">13,763</td><td class="num">3,865</td><td class="num">0,435</td></tr>
+    <tr><td>frota · low</td><td class="num">0,217</td><td class="num">0,217</td><td class="num">0,323</td><td class="num">0,217</td><td class="num">0,217</td></tr>
+    <tr><td>frota · medium</td><td class="num">0,297</td><td class="num">0,297</td><td class="num">2,081</td><td class="num">0,357</td><td class="num">0,297</td></tr>
+    <tr><td>frota · high</td><td class="num">0,511</td><td class="num">0,524</td><td class="num">30,491</td><td class="num">3,889</td><td class="num">0,369</td></tr>
+    <tr><td>nó acidentado · low</td><td class="num">0,217</td><td class="num">0,217</td><td class="num">0,708</td><td class="num">1,357</td><td class="num">0,217</td></tr>
+    <tr><td>nó acidentado · medium</td><td class="num">0,297</td><td class="num">0,335</td><td class="num">3,040</td><td class="num">2,323</td><td class="num">0,297</td></tr>
+    <tr><td>nó acidentado · high</td><td class="num">0,631</td><td class="num">0,772</td><td class="num">13,763</td><td class="num">3,865</td><td class="num">0,435</td></tr>
   </table>
   <aside class="notes">Backup: as tabelas completas da densidade pesada.</aside>
 </section>
 
 <section class="slide" data-section="Apêndice" data-time="0">
-  <h2><span class="kicker">Backup B</span>Hotspot, carga alta: tabela completa</h2>
+  <h2><span class="kicker">Backup B</span>Hotspot, perfil high: tabela completa</h2>
   <table class="t">
     <tr><th>Política</th><th class="num">Média VO (ms)</th><th class="num">P95 VO (ms) [faixa]</th><th class="num">RX/alerta VO</th><th class="num">Descartes VO MAC (×10³)</th><th class="num">BE do nó acidentado (ms)</th><th class="num">BE descartado no bloqueio (×10³)</th></tr>
     <tr><td>Plain</td><td class="num">4,540</td><td class="num">18,45 [16,1–19,9]</td><td class="num">9,670</td><td class="num">n.a.</td><td class="num">1,548</td><td class="num">0</td></tr>
@@ -1252,7 +1253,7 @@
     <tr><td>Pacotes de densidade</td><td>Leve 10 (sensibilidade); pesada 100 (estresse, enfatizada)</td><td>Varrer a sensibilidade e depois estressar onde a contenção pesa</td></tr>
     <tr><td>Políticas MAC</td><td>Escada de cinco políticas: plain → emergency</td><td>Cada degrau isola um passo de mecanismo</td></tr>
     <tr><td>Carga BE oferecida</td><td>Poisson, médias 500 / 250 / 125 ms</td><td>Contenção em bursts sem estouro de queue</td></tr>
-    <tr><td>Tráfego de alerta</td><td>8 cópias, intervalo de 5 ms na alta (≈ 400 pacotes/s)</td><td>Estressar o caminho Voice quando a proteção mais importa</td></tr>
+    <tr><td>Tráfego de alerta</td><td>8 cópias, intervalo de 5 ms no perfil high (≈ 400 pacotes/s)</td><td>Estressar o caminho Voice quando a proteção mais importa</td></tr>
     <tr><td>Fonte de contenção</td><td>Carga oferecida + densidade da frota; sem saturação random-waypoint</td><td>A contenção causada pela carga é o fenômeno estudado</td></tr>
     <tr><td>Sementes</td><td>Três repetições (#0–#2)</td><td>Evidência estocástica limitada e reprodutível</td></tr>
     <tr><td>Matrizes</td><td>Uniforme 15 configurações; hotspot 15 × 3 sementes = 45 execuções</td><td>Caso de referência + tempo de ar BE concentrado perto do acidente</td></tr>
@@ -1278,9 +1279,9 @@
 </section>
 
 <section class="slide" data-section="Apêndice" data-time="0">
-  <h2><span class="kicker">Backup E</span>Densidade leve (10 veículos), carga uniforme alta</h2>
+  <h2><span class="kicker">Backup E</span>Densidade leve (10 veículos), uniforme, perfil high</h2>
   <div style="max-width:1000px">
-      <h3>Densidade leve (10 veículos), carga alta</h3>
+      <h3>Densidade leve (10 veículos), perfil high</h3>
       <table class="t compact">
         <tr><th>Política</th><th class="num">Δ média VO</th><th class="num">Δ P95 VO</th><th class="num">P95 BE (ms)</th></tr>
         <tr><td><span class="pol plain">plain</span></td><td class="num">—</td><td class="num">—</td><td class="num">0,44</td></tr>
@@ -1332,7 +1333,7 @@
     <img src="assets/fig_07_v2x_control_actions_by_load_highway_heavy.svg" class="f zoom" data-f="1" style="height:560px;border-radius:12px;border:1px solid var(--faint)">
     <div class="col">
       <table class="t compact f up" data-f="2">
-        <tr><th>Uniforme, alta</th><th class="num">Proteção VO</th><th class="num">BE descartado no bloqueio</th><th class="num">BE adiado</th></tr>
+        <tr><th>Uniforme, high</th><th class="num">Proteção VO</th><th class="num">BE descartado no bloqueio</th><th class="num">BE adiado</th></tr>
         <tr><td><span class="pol stable">stable</span></td><td class="num">115 mil</td><td class="num">0</td><td class="num">0</td></tr>
         <tr><td><span class="pol guarded">guarded</span></td><td class="num">115 mil</td><td class="num">0</td><td class="num">0</td></tr>
         <tr class="hl"><td><span class="pol emergency">emergency</span></td><td class="num">127 mil</td><td class="num">2,53 mil</td><td class="num">12</td></tr>
