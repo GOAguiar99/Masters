@@ -775,8 +775,7 @@
       <text x="960" y="100" font-size="18" fill="#5d6675">o deslocamento vale também para a cópia 0</text>
     </svg>
   </div>
-  <p class="tiny f" data-f="5" style="margin-top:12px">A primeira campanha (artigo SBESC 2026) tinha dois erros de medição: intervalo BE sorteado uma vez por veículo e atraso VO medido em cada repetição. Corrigi, descartei os resultados antigos e refiz tudo; os números da dissertação <b>substituem</b> os do artigo.</p>
-  <aside class="notes">Configuração. A matriz uniforme tem cinco políticas, três cargas e duas densidades, com três sementes; o hotspot acrescenta 45 execuções com 100 veículos. Métricas: atraso médio e percentil 95, jitter, alcance do multicast, descartes na MAC e os contadores do controlador. Agrego por média de três sementes, sem testes de significância, então leio como verificação do mecanismo. A definição-chave é a idade do alerta: o atraso Voice vai do instante lógico do alerta até a primeira cópia aceita pelo receptor; se a cópia 0 se perde, o intervalo até a próxima entra no atraso. E o deslocamento aleatório vale também para a primeira cópia, o que explica um resultado adiante. Uma nota honesta: a primeira campanha, a do artigo, tinha dois erros de medição; corrigi e refiz tudo, então estes números substituem os do artigo. <b>~60 s</b></aside>
+  <aside class="notes">Configuração. A matriz uniforme tem cinco políticas, três cargas e duas densidades, com três sementes; o hotspot acrescenta 45 execuções com 100 veículos. Métricas: atraso médio e percentil 95, jitter, alcance do multicast, descartes na MAC e os contadores do controlador. Agrego por média de três sementes, sem testes de significância, então leio como verificação do mecanismo. A definição-chave é a idade do alerta: o atraso Voice vai do instante lógico do alerta até a primeira cópia aceita pelo receptor; se a cópia 0 se perde, o intervalo até a próxima entra no atraso. E o deslocamento aleatório vale também para a primeira cópia, o que explica um resultado adiante. <b>~60 s</b></aside>
 </section>
 
 <section class="slide" data-section="Avaliação" data-time="60">
@@ -1042,15 +1041,16 @@
   <aside class="notes">Três resultados. Um: sob carga uniforme, nenhuma política melhora o Voice; tudo fica em 2,2 ms. Dois: nesse caso as políticas só diferem no custo para o Best Effort. Três: quando a carga é concentrada perto do acidente e os alertas são frequentes (perfil high), a preempção emergency ajuda: média 39% menor, P95 21% menor, 30% menos perdas por colisão, porque mais primeiras cópias passam, ao preço de uns 16 mil frames descartados. A resposta geral é condicional: depende de como a carga está distribuída em torno do acidente. <b>~55 s</b></aside>
 </section>
 
-<section class="slide" data-section="Conclusão" data-time="55">
+<section class="slide" data-section="Conclusão" data-time="65">
   <h2><span class="kicker">Implicações práticas</span>O que um projetista de V2X deve fazer?</h2>
   <div class="grid2">
     <div class="card f up" data-f="1"><h3>✓ Marcar e mapear</h3><p class="small">DSCP 46 + mapa explícito para Voice: a queue certa. Sob carga uniforme, quase sem custo; sob carga concentrada, o EDCA em si levou o BE de ≈ 2 para ≈ 370 ms. <b>Medir antes de implantar.</b></p></div>
     <div class="card f up" data-f="2"><h3>⚡ Escalonar sob demanda</h3><p class="small">Descartar BE só quando o <b>acidente ocorre numa área congestionada</b> e os alertas são frequentes; desligar depois. Bloquear sem descartar (stable/guarded) <b>só atrasa o BE</b>, sem ganho para o alerta.</p></div>
   </div>
-  <h3 class="mt2 f" data-f="3">P95 da idade do alerta VO contra a referência de 25 ms da TS 22.186</h3>
-  <style>.g33 .tick{z-index:2;background:#fff;padding:0 6px} .g33 .mk.mtop i{height:57px}</style>
-  <div class="gauge g33" style="height:190px;margin-top:20px">
+  <h3 class="mt2 f" data-f="3">P95 do alerta VO contra a referência de 25 ms da TS 22.186</h3>
+  <style>.g33 .tick{z-index:2;background:#fff;padding:0 6px} .g33 .mk.mtop i{height:57px} .g33 .rowlab{position:absolute;right:0;top:-6px;font-size:16px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em} .g33b{position:relative;height:84px;margin:0 20px} .g33b .axis{position:absolute;left:0;right:0;top:30px;height:14px;border-radius:7px;background:#eef1f3} .g33b .band{position:absolute;top:26px;height:22px;border-radius:6px;background:#009a85} .g33b .pt{position:absolute;top:22px;width:4px;height:30px;margin-left:-2px;background:currentColor} .g33b .ref{position:absolute;top:10px;height:54px;border-left:3px dashed var(--navy)} .g33b .lab{position:absolute;top:22px;font-size:19px;line-height:1.25;color:var(--ink)}</style>
+  <div class="gauge g33" style="height:160px;margin-top:10px">
+    <div class="rowlab f" data-f="3">idade do alerta (e2e)</div>
     <div class="axis" style="background:linear-gradient(90deg,#d7efe3 0%,#fbeac2 55%,#f9d0c8 71.4%,#f2a59b 100%)"></div>
     <div class="tick" style="left:0">0</div><div class="tick" style="left:14.29%">5</div><div class="tick" style="left:28.57%">10</div><div class="tick" style="left:42.86%">15</div><div class="tick" style="left:57.14%">20</div><div class="tick" style="left:71.43%">25</div><div class="tick" style="left:85.71%">30</div><div class="tick" style="left:100%">35 ms</div>
     <div class="mk mtop f" data-f="3" style="--x:6.3%;color:var(--ok)"><span>uniforme high 2,2</span><i></i></div>
@@ -1059,8 +1059,20 @@
     <div class="mk f" data-f="5" style="--x:41.7%;color:var(--accent);top:70px"><i style="height:62px"></i><span>emergency hotspot high 14,6</span></div>
     <div class="mk mtop f" data-f="3" style="--x:71.43%;color:var(--navy)"><span>25 ms</span><i></i></div>
   </div>
-  <p class="tiny f" data-f="5" style="margin-top:6px">Os valores contam desde o <b>instante do evento</b>, como o orçamento de 25 ms. Na carga uniforme, quase todo o P95 é o <b>deslocamento do gerador</b> (≈ 1,8 dos 2,2 ms; ≈ 4,5 ms com J = 5 ms), não o canal. <b>Medido por cópia</b>, o canal responde por ≈ 0,2–0,6 ms no uniforme e ≈ 3 ms no hotspot (emergency high: 0,8 ms).</p>
-  <aside class="notes">Para quem projeta o sistema: marque os alertas com DSCP 46 e mapeie explicitamente para Voice; sob carga uniforme isso é barato, mas sob carga concentrada o EDCA em si elevou muito o atraso do Best Effort, então é preciso medir. Escalone para descarte só quando o acidente ocorre numa área congestionada e os alertas são frequentes, e desligue depois; bloquear sem descartar só atrasa o Best Effort. Contra a referência de 25 ms: sob carga uniforme o P95 fica em 2,2 ms no perfil high e 4,6 a 4,9 ms nos outros, mas quase tudo isso é o deslocamento do gerador, não o canal: medido por cópia, o canal responde por 0,2 a 0,6 ms no uniforme e cerca de 3 ms no hotspot; ali o risco real é o custo para o Best Effort. No hotspot, perfil high, DCF e EDCA chegam perto do limite, 18,5 a 20 ms, e a emergency traz para 14,6. Comparo com os 25 ms contando desde o evento, que é como o orçamento da TS 22.186 é definido. É uma medida na camada MAC, não uma afirmação sobre desfechos de acidentes. <b>~55 s</b></aside>
+  <div class="g33b f up" data-f="6">
+    <div class="rowlab" style="position:absolute;right:0;top:-12px;font-size:16px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">só o canal (por cópia), mesma escala</div>
+    <div class="axis"></div>
+    <div class="band" style="left:0.57%;width:18.86%" title="canal (atraso por cópia, P95): 0,2–6,8 ms em todos os cenários"></div>
+    <div class="pt" style="left:1.14%;color:var(--ok)" title="uniforme: 0,2–0,6 ms"></div>
+    <div class="pt" style="left:2.2%;color:var(--accent)" title="emergency hotspot high: 0,77 ms"></div>
+    <div class="pt" style="left:8.57%;color:var(--muted)" title="hotspot medium/low: ≈ 2,8–3,1 ms"></div>
+    <div class="pt" style="left:9.6%;color:var(--vo)" title="EDCA hotspot high: 3,4 ms"></div>
+    <div class="pt" style="left:19.43%;color:var(--vo)" title="DCF hotspot high: 6,8 ms"></div>
+    <div class="ref" style="left:71.43%"></div>
+    <div class="lab" style="left:21.5%;max-width:48%"><b>0,2–6,8 ms em todos os casos</b>: uniforme 0,2–0,6 · hotspot medium/low ≈ 3 · hotspot high DCF 6,8 / EDCA 3,4 / <b style="color:var(--accent)">emergency 0,8</b></div>
+  </div>
+  <p class="tiny f" data-f="6" style="margin-top:10px">Linha de cima: desde o <b>instante do evento</b>, como o orçamento de 25 ms; na carga uniforme quase tudo é o <b>deslocamento do gerador</b> (≈ 1,8 dos 2,2 ms; ≈ 4,5 ms com J = 5 ms). Linha de baixo: só fila + contenção + tempo no ar. O que aproxima o alerta do limite é sobretudo a <b>espera pela repetição</b>; onde o canal pesa (hotspot high), a emergency o reduz.</p>
+  <aside class="notes">Para quem projeta o sistema: marque os alertas com DSCP 46 e mapeie explicitamente para Voice; sob carga uniforme isso é barato, mas sob carga concentrada o EDCA em si elevou muito o atraso do Best Effort, então é preciso medir. Escalone para descarte só quando o acidente ocorre numa área congestionada e os alertas são frequentes, e desligue depois; bloquear sem descartar só atrasa o Best Effort. Contra a referência de 25 ms: sob carga uniforme o P95 fica em 2,2 ms no perfil high e 4,6 a 4,9 ms nos outros, mas quase tudo isso é o deslocamento do gerador, não o canal: medido por cópia, o canal responde por 0,2 a 0,6 ms no uniforme e cerca de 3 ms no hotspot; ali o risco real é o custo para o Best Effort. No hotspot, perfil high, DCF e EDCA chegam perto do limite, 18,5 a 20 ms, e a emergency traz para 14,6. Comparo com os 25 ms contando desde o evento, que é como o orçamento da TS 22.186 é definido. (clique) Na linha de baixo, na mesma escala, está só o canal: o atraso de cada cópia, do envio até a chegada. Em todos os casos ele fica entre 0,2 e 6,8 ms, longe dos 25. Então o que aproxima o alerta do limite é sobretudo a espera pela próxima cópia, não o canal; e onde o canal pesa, no hotspot high, é ali que a emergency atua, trazendo de 6,8 no DCF e 3,4 no EDCA para 0,8 ms. Isso também explica por que, na linha de cima, medium e low parecem piores que o high: é o gerador, não a carga. É uma medida na camada MAC, não uma afirmação sobre desfechos de acidentes. <b>~65 s</b></aside>
 </section>
 
 <section class="slide" data-section="Conclusão" data-time="45">
