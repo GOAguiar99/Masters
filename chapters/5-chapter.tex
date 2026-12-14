@@ -208,7 +208,7 @@ The crash source, the alert window, and every metric definition are unchanged; c
 \autoref{tab:eval:hotspot} and \autoref{fig:eval:hotspot_delay} report the high-load hotspot configuration, which has the densest alert bursts and is the only hotspot configuration in which Voice delay depends on the policy.
 Plain \gls{dcf} and plain EDCA reach Voice P95 of 18.5--20~ms.
 Emergency holds the same tail at 14.6~ms and the Voice mean at 2.78~ms ($-39\%$ mean and $-21\%$ P95 versus plain; $-38\%$ / $-27\%$ versus EDCA).
-Voice-attributed collision losses fall from $25.2\times10^{3}$ to $17.8\times10^{3}$ ($-30\%$ versus EDCA), and the three-seed P95 ranges do not overlap the baselines'.
+Voice-attributed collision losses fall from $25.2\times10^{3}$ to $17.8\times10^{3}$ ($-29\%$ versus EDCA), and the three-seed P95 ranges do not overlap the baselines'.
 Emergency lowers both central tendency and tail, but P95 remains an order of magnitude above the mean because alert age is dominated by occasional late first-copy successes under collision-heavy windows (panel~b of \autoref{fig:eval:vo_density}).
 The controller counters show how this happens.
 With eight copies every 20~ms, almost every alert copy re-activates protection at the nearby nodes, and about $16.1\times10^{3}$ Best Effort frames are dropped while blocked (\autoref{tab:eval:hotspot}).
