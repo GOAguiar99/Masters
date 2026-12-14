@@ -52,7 +52,11 @@ A referência de 25 ms (3GPP TS 22.186) é um orçamento do evento até a recep�
 |---|---|---|
 | 17 (Tráfego) | Destaque: cada perfil muda juntos o BE e o gerador; J e Δ entram na idade do alerta; o high tem atraso menor **por construção**; comparar políticas dentro do perfil. Nota do apresentador estendida; tempo do slide de 65 para 75 s. | Primeiro lugar onde os perfis aparecem; evita a leitura "mais carga, menos atraso". |
 | 29 (Hotspot por perfil) | Card "Por que o P95 passa de 25 ms" virou "Por que o high tem atraso menor que o low", citando Δ e J e terminando com "Compare as colunas, não as linhas". Nota ajustada. | A tabela mostra os três perfis lado a lado e convida à comparação entre linhas. |
-| 33 (Implicações) | Removido o marcador "hotspot medium/low 29–31 (todas)" e a frase correspondente no rodapé e nas notas. O rodapé diz agora que os valores contam desde o evento e que o piso uniforme é o deslocamento do gerador. O slide passou de 7 para 6 passos. | Num slide de recomendações, o número aparecia sem contexto e parecia erro de aplicação. O dado e a explicação continuam no slide 29. |
+| 17 (Tráfego), revisão 2 | A frase final do destaque diz agora que, na idade do alerta, as políticas se comparam dentro do perfil e que, para comparar perfis, se usa o **atraso por cópia** (Backup O). Nota ajustada. | Ver §5. |
+| 29 (Hotspot por perfil), revisão 2 | O card "Por que o high tem atraso menor que o low" virou **"Só o canal: atraso por cópia (P95, ms)"**, com uma mini-tabela DCF/EDCA/emerg. × perfil e a tag Backup O. Nota estendida. | Mostra o número que isola o canal, em vez de só explicar a inversão. |
+| 30 ("Para ler") | No card "O piso de 2,2 ms é o gerador": "por cópia, o piso é o tempo no ar (≈ 0,2–0,3 ms)"; tag Backups J, O. | |
+| Backup O (novo) | Tabela completa: uniforme e hotspot × 3 perfis × 5 políticas, P95 da idade do alerta, por cópia e do acesso MAC, mais o método. | Referência para perguntas da banca. |
+| 33 (Implicações) | Removido o marcador "hotspot medium/low 29–31 (todas)" e a frase correspondente no rodapé e nas notas. O rodapé diz agora que os valores contam desde o evento, que o piso uniforme é o deslocamento do gerador e (revisão 2) quanto o canal responde medido por cópia: ≈ 0,2–0,6 ms no uniforme, ≈ 3 ms no hotspot, 0,8 ms na emergency high. O slide passou de 7 para 6 passos. | Num slide de recomendações, o número aparecia sem contexto e parecia erro de aplicação. O dado e a explicação continuam no slide 29. |
 
 ### Dissertação (edições locais que já existiam antes desta revisão)
 
@@ -62,17 +66,67 @@ A referência de 25 ms (3GPP TS 22.186) é um orçamento do evento até a recep�
 ## 4. Pendências (não feitas neste PR)
 
 - A apresentação ainda diz **−30%** (título do slide 27, slide "Para ler" e notas), enquanto o texto agora diz −29%.
-- O slide 33 ainda mostra "uniforme medium/low 4,6–4,9" ao lado de "uniforme high 2,2", com a mesma inversão aparente (explicada pelo rodapé: J = 5 contra 2 ms).
-- O texto do cap. 5 explica o piso uniforme, mas não diz explicitamente que os atrasos de perfis diferentes não são comparáveis entre si.
+- O slide 33 ainda mostra "uniforme medium/low 4,6–4,9" ao lado de "uniforme high 2,2". A inversão aparente agora é explicada no rodapé, que também traz os valores por cópia.
+- O texto do mestrado ainda não tem o atraso por cópia: ver §6.
 
-## 5. Recalcular com os traces existentes
+## 5. Recalcular com os traces existentes: atraso por cópia
 
-O `.vec` guarda só `voEndToEndDelay` = chegada − t₀ por alerta aceito, sem o instante de envio nem o índice da cópia. Então **não dá para remover o offset exatamente, amostra por amostra**, com os dados atuais.
+A primeira versão desta seção dizia que o offset só poderia ser removido rodando a simulação de novo. **Isso estava errado.** Os `.vec` já guardam o que é preciso, e o atraso de cada cópia sai exato, sem simulação nova (`scripts/extract_vo_per_copy_delay.py`).
 
-Dá para fazer com os traces atuais (`scripts/extract_vo_delay_vec.py`):
+**Vetores usados** (todos já gravados nas rodadas de `veins_inet_highway_{heavy,light}/results`):
 
-- **Inferir a cópia aceita pelo próprio valor.** A cópia *i* sai em [iΔ − J, iΔ + J]; com atraso de rede abaixo de ~1–2 ms, as janelas não se sobrepõem (high: 0–2, 3–7, 8–12 ms…; medium: 0–5, 10–20 ms…; low: 0–5, 15–25 ms…). No high a folga entre janelas é de só 1 ms, então ali a classificação é aproximada. Isso dá a fração de alertas que precisaram da 1ª, 2ª, 3ª… cópia por política e perfil. É a medida que mostra diretamente que o P95 de medium/low vem da repetição.
-- **Média aproximada sem o jitter da cópia 0**: subtrair J/4 das amostras aceitas na cópia 0 (E[max(0, U(−J, J))] = J/4).
-- **Limites**: o P95 sem offset fica em [P95 − J, P95].
+| Vetor | O que dá |
+|---|---|
+| `node[s].app[1]` `packetSent:vector(packetBytes)` (`CrashBurstApp`) | instante em que a app entrega cada cópia |
+| `node[s].wlan[0].mac.{hcf,dcf}` `packetSentToPeer:vector(packetBytes)` | fim da transmissão de cada frame; o frame de alerta tem tamanho próprio (238/240 B no medium, diferente do BE) |
+| `node[r].app[0]` `voEndToEndDelay:vector` | `t_recv` (tempo do registro) e a idade `t_recv − t₀` (valor) |
 
-Exato, só rodando de novo: carimbar nas cópias o instante real de envio da cópia 0 (já sorteado em `sendBurst`) e emitir um sinal `voE2eDelayFromFirstSend`. São ~10 linhas em `CrashBurstApp.cc`/`CritPacketSender.cc`, mais rodar de novo a matriz (30 configurações × 3 sementes + 45 hotspot). Deixado para depois da defesa.
+**Pareamento:**
+1. Broadcast sem retry e FIFO ⇒ a n-ésima cópia da app é o n-ésimo frame de alerta na MAC. Contagens iguais nas 120 rodadas (por exemplo, 1600 ↔ 1600 no hotspot medium), e nenhuma transmissão antes do envio.
+2. Toda recepção aceita cai ≤ 1 µs depois do fim de uma transmissão de alerta ⇒ a cópia recebida fica identificada sem ambiguidade, inclusive no high, onde as janelas de cópias de alertas consecutivos se sobrepõem.
+3. Uma rodada tem um único veículo acidentado (node 0).
+
+**Métricas:**
+- **idade do alerta** = `t_recv − t₀` (a da dissertação, inalterada);
+- **atraso por cópia** = `t_recv − envio_app(cópia recebida)` = fila + contenção + tempo no ar. Sem J e sem Δ;
+- **acesso MAC** = `tx_mac − envio_app`, para **todas** as cópias, entregues ou não (sem viés de sobrevivência).
+
+**Resultado** (P95 em ms, 100 veículos, 3 sementes juntas; CSV completo em `scripts/out/vo_per_copy_summary.csv`):
+
+| Carga · perfil | Idade DCF / EDCA / emerg. | Por cópia DCF / EDCA / emerg. | Acesso MAC DCF / EDCA / emerg. |
+|---|---|---|---|
+| uniforme · low | 4,62 / 4,62 / 4,69 | 0,185 / 0,185 / 0,185 | 0,184 / 0,184 / 0,184 |
+| uniforme · medium | 4,81 / 4,73 / 4,89 | 0,209 / 0,209 / 0,209 | 0,208 / 0,208 / 0,208 |
+| uniforme · high | 2,24 / 2,24 / 2,21 | 0,559 / 0,499 / 0,404 | 0,562 / 0,479 / 0,393 |
+| hotspot · low | 25,2 / 25,7 / 25,7 | 2,75 / 3,09 / 2,78 | 3,07 / 3,18 / 3,07 |
+| hotspot · medium | 29,4 / 31,5 / 30,6 | 2,90 / 3,02 / 2,94 | 3,27 / 3,04 / 2,98 |
+| hotspot · high | 18,8 / 20,1 / 14,8 | **6,80 / 3,36 / 0,77** | 7,52 / 3,48 / 0,95 |
+
+**Leitura:**
+- Por cópia, a ordem segue a carga (high > medium ≈ low), e a inversão some.
+- No uniforme low/medium, o P95 por cópia é o tempo no ar do frame: não há fila nem backoff na AC VO.
+- No hotspot medium/low, só ~3 dos 25–31 ms são canal; o resto é espera pela repetição.
+- O ganho da emergency aparece no hotspot high (0,77 contra 3,36 no EDCA e 6,80 no DCF). No hotspot medium/low ela fica igual a EDCA/DCF também por cópia.
+
+Esta seção substitui as estimativas indiretas da versão anterior (inferir a cópia pelo valor, subtrair J/4, limites [P95 − J, P95]).
+
+## 6. A adicionar no texto do mestrado (pós-defesa)
+
+Nenhum `.tex` foi alterado nesta revisão. Lista do que entra e onde:
+
+1. **Cap. 5, §Metrics and Aggregation** (`chapters/5-chapter.tex`, ~l. 77): definir duas métricas complementares à idade do alerta. *Per-copy Voice delay*: reception time minus the application send time of the received copy (queueing + contention + airtime). *MAC access delay*: MAC transmission minus application send, over all copies. Explicar o pareamento app↔MAC (FIFO, broadcast sem retry) e que nenhuma simulação nova foi necessária. Deixar claro que a idade do alerta continua sendo a métrica comparada com os 25 ms da TS 22.186.
+2. **Cap. 4, tabela de perfis** (`chapters/4-chapter.tex`, ~l. 550–562): uma frase dizendo que o perfil muda junto o gerador (cadência, cópias, gap, jitter) e o tamanho do frame de alerta (150/180/260 B). Por isso a idade do alerta não se compara entre perfis, e o atraso por cópia inclui um tempo no ar que depende do perfil.
+3. **Cap. 5, piso uniforme** (`chapters/5-chapter.tex`, ~l. 395–406, e a legenda de `tab:eval:heavy_p95`): complementar "Voice P95 stays on the generator's dispatch-jitter floor" com o valor por cópia (0,18–0,56 ms ≈ tempo no ar).
+4. **Cap. 5, §Effect of the alert burst cadence** (`tab:eval:hotspot_dose`, ~l. 267–300): nova coluna ou tabela com o P95 por cópia por perfil, mais o parágrafo "the high profile shows a lower alert age by construction; per copy, it is the slowest, as expected", e a explicação da espera por Δ.
+5. **Cap. 5, §Limitations** (~l. 567): o atraso por cópia conta só as cópias entregues (o acesso MAC cobre todas) e inclui o tempo no ar, que varia com o payload do perfil.
+6. Opcional: uma figura de densidade por cópia ao lado de `fig:eval:vo_density` (`scripts/plot_vo_delay_density.py` lê o `.npz`).
+
+**Regenerar:**
+
+```bash
+python3 scripts/extract_vo_per_copy_delay.py /tmp/vo_per_copy.npz scripts/out/vo_per_copy_summary.csv \
+  ../veins-inet-qos/veins_qos/simulations/veins_inet_highway_heavy/results \
+  ../veins-inet-qos/veins_qos/simulations/veins_inet_highway_light/results
+```
+
+A dashboard Rust (`veins-inet-qos/kpi_dashboard`) mostra as mesmas métricas: colunas *VO per-copy P95* e *VO MAC access P95*, e o modo *Voice (per copy)* na distribuição. Ela tira a média do P95 de cada semente, enquanto o script junta as amostras das sementes, então os valores podem diferir um pouco.
