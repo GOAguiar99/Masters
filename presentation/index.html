@@ -1048,17 +1048,18 @@
     <div class="card f up" data-f="1"><h3>✓ Marcar e mapear</h3><p class="small">DSCP 46 + mapa explícito para Voice: a queue certa. Sob carga uniforme, quase sem custo; sob carga concentrada, o EDCA em si levou o BE de ≈ 2 para ≈ 370 ms. <b>Medir antes de implantar.</b></p></div>
     <div class="card f up" data-f="2"><h3>⚡ Escalonar sob demanda</h3><p class="small">Descartar BE só quando o <b>acidente ocorre numa área congestionada</b> e os alertas são frequentes; desligar depois. Bloquear sem descartar (stable/guarded) <b>só atrasa o BE</b>, sem ganho para o alerta.</p></div>
   </div>
-  <h3 class="mt2 f" data-f="4">P95 da idade do alerta VO contra a referência de 25 ms da TS 22.186</h3>
-  <div class="gauge" style="height:190px;margin-top:20px">
+  <h3 class="mt2 f" data-f="3">P95 da idade do alerta VO contra a referência de 25 ms da TS 22.186</h3>
+  <style>.g33 .tick{z-index:2;background:#fff;padding:0 6px} .g33 .mk.mtop i{height:57px}</style>
+  <div class="gauge g33" style="height:190px;margin-top:20px">
     <div class="axis" style="background:linear-gradient(90deg,#d7efe3 0%,#fbeac2 55%,#f9d0c8 71.4%,#f2a59b 100%)"></div>
     <div class="tick" style="left:0">0</div><div class="tick" style="left:14.29%">5</div><div class="tick" style="left:28.57%">10</div><div class="tick" style="left:42.86%">15</div><div class="tick" style="left:57.14%">20</div><div class="tick" style="left:71.43%">25</div><div class="tick" style="left:85.71%">30</div><div class="tick" style="left:100%">35 ms</div>
-    <div class="mk f" data-f="4" style="--x:6.3%;color:var(--ok)"><span>uniforme high 2,2</span><i></i></div>
-    <div class="mk f" data-f="4" style="--x:13.7%;color:var(--ok);top:70px"><i style="height:62px"></i><span>uniforme medium/low 4,6–4,9</span></div>
-    <div class="mk f" data-f="5" style="--x:55%;color:var(--vo)"><span>DCF/EDCA hotspot high 18,5–20</span><i></i></div>
-    <div class="mk f" data-f="6" style="--x:41.7%;color:var(--accent);top:70px"><i style="height:62px"></i><span>emergency hotspot high 14,6</span></div>
-    <div class="mk f" data-f="4" style="--x:71.43%;color:var(--navy)"><span>25 ms</span><i></i></div>
+    <div class="mk mtop f" data-f="3" style="--x:6.3%;color:var(--ok)"><span>uniforme high 2,2</span><i></i></div>
+    <div class="mk f" data-f="3" style="--x:13.7%;color:var(--ok);top:70px"><i style="height:62px"></i><span>uniforme medium/low 4,6–4,9</span></div>
+    <div class="mk mtop f" data-f="4" style="--x:55%;color:var(--vo)"><span>DCF/EDCA hotspot high 18,5–20</span><i></i></div>
+    <div class="mk f" data-f="5" style="--x:41.7%;color:var(--accent);top:70px"><i style="height:62px"></i><span>emergency hotspot high 14,6</span></div>
+    <div class="mk mtop f" data-f="3" style="--x:71.43%;color:var(--navy)"><span>25 ms</span><i></i></div>
   </div>
-  <p class="tiny f" data-f="6" style="margin-top:6px">Os valores contam desde o <b>instante do evento</b>, como o orçamento de 25 ms. Na carga uniforme, quase todo o P95 é o <b>deslocamento do gerador</b> (≈ 1,8 dos 2,2 ms; ≈ 4,5 ms com J = 5 ms), não o canal. <b>Medido por cópia</b>, o canal responde por ≈ 0,2–0,6 ms no uniforme e ≈ 3 ms no hotspot (emergency high: 0,8 ms).</p>
+  <p class="tiny f" data-f="5" style="margin-top:6px">Os valores contam desde o <b>instante do evento</b>, como o orçamento de 25 ms. Na carga uniforme, quase todo o P95 é o <b>deslocamento do gerador</b> (≈ 1,8 dos 2,2 ms; ≈ 4,5 ms com J = 5 ms), não o canal. <b>Medido por cópia</b>, o canal responde por ≈ 0,2–0,6 ms no uniforme e ≈ 3 ms no hotspot (emergency high: 0,8 ms).</p>
   <aside class="notes">Para quem projeta o sistema: marque os alertas com DSCP 46 e mapeie explicitamente para Voice; sob carga uniforme isso é barato, mas sob carga concentrada o EDCA em si elevou muito o atraso do Best Effort, então é preciso medir. Escalone para descarte só quando o acidente ocorre numa área congestionada e os alertas são frequentes, e desligue depois; bloquear sem descartar só atrasa o Best Effort. Contra a referência de 25 ms: sob carga uniforme o P95 fica em 2,2 ms no perfil high e 4,6 a 4,9 ms nos outros, mas quase tudo isso é o deslocamento do gerador, não o canal: medido por cópia, o canal responde por 0,2 a 0,6 ms no uniforme e cerca de 3 ms no hotspot; ali o risco real é o custo para o Best Effort. No hotspot, perfil high, DCF e EDCA chegam perto do limite, 18,5 a 20 ms, e a emergency traz para 14,6. Comparo com os 25 ms contando desde o evento, que é como o orçamento da TS 22.186 é definido. É uma medida na camada MAC, não uma afirmação sobre desfechos de acidentes. <b>~55 s</b></aside>
 </section>
 
