@@ -56,6 +56,7 @@ A referência de 25 ms (3GPP TS 22.186) é um orçamento do evento até a recep�
 | 29 (Hotspot por perfil), revisão 2 | O card "Por que o high tem atraso menor que o low" virou **"Só o canal: atraso por cópia (P95, ms)"**, com uma mini-tabela DCF/EDCA/emerg. × perfil e a tag Backup O. Nota estendida. | Mostra o número que isola o canal, em vez de só explicar a inversão. |
 | 30 ("Para ler") | No card "O piso de 2,2 ms é o gerador": "por cópia, o piso é o tempo no ar (≈ 0,2–0,3 ms)"; tag Backups J, O. | |
 | Backup O (novo) | Tabela completa: uniforme e hotspot × 3 perfis × 5 políticas, P95 da idade do alerta, por cópia e do acesso MAC, mais o método. | Referência para perguntas da banca. |
+| Backup P (novo) | Gráfico de barras empilhadas: idade média do alerta = **canal** (atraso por cópia) + **gerador** (envio da cópia recebida − t₀), por carga × perfil × DCF/EDCA/emergency. SVG inline com tooltip por barra; gerado por `scripts/plot_vo_age_decomposition.py` → `presentation/assets/fig_vo_age_decomposition.svg`. Os slides 29 e Backup O apontam para ele. | As médias somam exatamente, então o gráfico mostra de onde vem cada ms: no hotspot medium/low ≈ 85 % é gerador; no high a emergency reduz canal (1,65 → 0,35 ms) e gerador (2,89 → 2,44 ms). |
 | 33 (Implicações) | Removido o marcador "hotspot medium/low 29–31 (todas)" e a frase correspondente no rodapé e nas notas. O rodapé diz agora que os valores contam desde o evento, que o piso uniforme é o deslocamento do gerador e (revisão 2) quanto o canal responde medido por cópia: ≈ 0,2–0,6 ms no uniforme, ≈ 3 ms no hotspot, 0,8 ms na emergency high. O slide passou de 7 para 6 passos. | Num slide de recomendações, o número aparecia sem contexto e parecia erro de aplicação. O dado e a explicação continuam no slide 29. |
 
 ### Dissertação (edições locais que já existiam antes desta revisão)
@@ -119,7 +120,8 @@ Nenhum `.tex` foi alterado nesta revisão. Lista do que entra e onde:
 3. **Cap. 5, piso uniforme** (`chapters/5-chapter.tex`, ~l. 395–406, e a legenda de `tab:eval:heavy_p95`): complementar "Voice P95 stays on the generator's dispatch-jitter floor" com o valor por cópia (0,18–0,56 ms ≈ tempo no ar).
 4. **Cap. 5, §Effect of the alert burst cadence** (`tab:eval:hotspot_dose`, ~l. 267–300): nova coluna ou tabela com o P95 por cópia por perfil, mais o parágrafo "the high profile shows a lower alert age by construction; per copy, it is the slowest, as expected", e a explicação da espera por Δ.
 5. **Cap. 5, §Limitations** (~l. 567): o atraso por cópia conta só as cópias entregues (o acesso MAC cobre todas) e inclui o tempo no ar, que varia com o payload do perfil.
-6. Opcional: uma figura de densidade por cópia ao lado de `fig:eval:vo_density` (`scripts/plot_vo_delay_density.py` lê o `.npz`).
+6. **Figura candidata:** a decomposição canal + gerador do Backup P (`scripts/plot_vo_age_decomposition.py IN.npz OUT.svg`, com os totais iguais às médias de `tab:eval:hotspot_dose`). Para o texto em inglês, trocar os rótulos (*channel*, *generator*). Ela entra no §Effect of the alert burst cadence, junto com o item 4.
+7. Opcional: uma figura de densidade por cópia ao lado de `fig:eval:vo_density` (`scripts/plot_vo_delay_density.py` lê o `.npz`).
 
 **Regenerar:**
 
