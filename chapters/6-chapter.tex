@@ -27,7 +27,7 @@ The light-density runs show the same pattern with fewer vehicles.
 
 Third, when the load is concentrated near the crash, emergency preemption does help (\autoref{tab:eval:glance}, \autoref{sec:eval:hotspot}).
 In our hotspot scenario, three vehicles next to the crash upload about \SI{2.4}{\mega\bit\per\second} each, and the crash vehicle sends a dense alert burst every 20~ms.
-There, emergency reduces the alert age by $39\%$ in the mean and $21\%$ in the P95 compared with plain \gls{dcf}, and it has $30\%$ fewer Voice losses from collisions than EDCA.
+There, emergency reduces the alert age by $39\%$ in the mean and $21\%$ in the P95 compared with plain \gls{dcf}, and it has $29\%$ fewer Voice losses from collisions than EDCA.
 The price is about sixteen thousand dropped Best Effort frames per run.
 When the bursts are less frequent (\texttt{medium} and \texttt{low} profiles), the gain disappears.
 So two things must happen together: the load near the crash must be concentrated, and the alerts must be frequent enough to keep the protection active for most of the crash window.
