@@ -16,7 +16,7 @@ A slide and step can be linked directly: `index.html#/19/3`.
 
 ## Structure
 
-- 34 main slides (about 32 min of planned time, set per slide in `data-time`), plus 16 backup slides (A–P) and 2 acronym slides after "Obrigado!".
+- 35 main slides (about 33 min of planned time, set per slide in `data-time`), plus 15 backup slides (A–O) and 2 acronym slides after "Obrigado!".
 - Speaker notes are in each slide's `<aside class="notes">`.
 - `style.css` holds the shared styles; slide-specific rules are in the `<style>` block of `index.html`.
 - `acronyms.js` holds the acronym glossary. At load it adds a small "Siglas" legend to each slide with the acronyms that appear there for the first time, and appends two "Siglas" backup slides with the full list. To add or fix an acronym, edit only the table at the top of that file. It must load before `deck.js`.
