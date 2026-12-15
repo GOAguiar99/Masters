@@ -250,14 +250,15 @@
 
 <section class="slide" data-section="Motivação" data-time="60">
   <h2><span class="kicker">Objetivo e contribuições</span>O que a dissertação se propõe a fazer</h2>
-  <div class="callout f up" data-f="1"><b>Objetivo.</b> A <b>DENM</b> ganha serviço <b>melhor</b> que as <b>CAMs</b> só com MAC <b>local e padrão</b>? <b>A que custo?</b></div>
-  <div class="grid3 mt stagger f" data-f="2">
+  <div class="callout f up" data-f="1"><b>Objetivo.</b> Avaliar, por simulação, se a <b>DENM</b> obtém serviço <b>mensuravelmente melhor</b> que as <b>CAMs</b> usando só mecanismos MAC <b>locais e padronizados</b>, e <b>quanto isso custa</b> ao tráfego de rotina.</div>
+  <div class="callout gray f up mt" data-f="2"><b>Hipótese.</b> O <b>congestionamento aumenta o delay end-to-end</b> da DENM. Priorizá-la e <b>suprimir localmente as CAMs</b> enquanto o alerta está ativo <b>reduz esse delay</b>, sem sincronização nem infraestrutura, a um <b>custo mensurável</b> para as CAMs.</div>
+  <div class="grid3 mt stagger f" data-f="3">
     <div class="card"><div class="big" style="color:var(--accent)">1</div><h3 class="mt">Controlador MAC adaptativo</h3><p>DENM prioritária + EDCA com 3 modos → 5 políticas.</p></div>
     <div class="card"><div class="big" style="color:var(--accent)">2</div><h3 class="mt">Artefato open-source</h3><p>Veins/INET/SUMO, carga uniforme e concentrada.</p><p class="tiny mono">github.com/GOAguiar99/veins-inet-qos</p></div>
     <div class="card hot"><div class="big" style="color:var(--accent)">3</div><h3 class="mt">Quando ligar a supressão</h3><p>Depende de <b>como a carga se distribui</b> em torno do acidente.</p></div>
   </div>
-  <p class="tiny f" data-f="3" style="margin-top:18px">Escopo: 1 acidente, 2 classes, 1 salto, sem infraestrutura.</p>
-  <aside class="notes">(clique) Objetivo: a DENM ganha serviço melhor que as CAMs só com MAC local e padrão? A que custo? (clique) Contribuições: o controlador, o artefato aberto e, principalmente, quando ligar a supressão. (clique) Escopo limitado: um acidente, um salto, sem infraestrutura. <b>~60 s</b></aside>
+  <p class="tiny f" data-f="4" style="margin-top:18px">Escopo: 1 acidente, 2 classes, 1 salto, sem infraestrutura.</p>
+  <aside class="notes">(clique) Objetivo: avaliar se a DENM ganha serviço melhor que as CAMs só com MAC local e padrão, e a que custo. (clique) Hipótese: com o canal congestionado, a contenção aumenta o delay end-to-end da DENM; priorizá-la e suprimir as CAMs vizinhas durante o alerta reduz esse delay, sem infraestrutura, mas com custo para as CAMs. Spoiler: vale só quando a carga é concentrada. (clique) Contribuições: o controlador, o artefato aberto e, principalmente, quando ligar a supressão. (clique) Escopo limitado: um acidente, um salto, sem infraestrutura. <b>~60 s</b></aside>
 </section>
 
 <section class="slide" data-section="Fundamentação" data-time="80">
@@ -441,11 +442,11 @@
     <div class="col">
       <div class="f left" data-f="1">
         <p class="small" style="margin:0 0 8px"><b>Heurística comum:</b> UP = 3 MSBs</p>
-        <div class="flow"><div class="node">DSCP 46<b>101110</b></div><div class="arrow">→</div><div class="node">3 MSB<b>101 = 5</b></div><div class="arrow">→</div><div class="node">UP <b>5</b></div><div class="arrow">→</div><div class="node bad">AC_VI<b>Video ✕</b></div></div>
+        <div class="flow"><div class="node">DSCP 46<b>101110</b></div><div class="arrow">→</div><div class="node">3 MSB<b>101 = 5</b></div><div class="arrow">→</div><div class="node">UP 5<b>101</b></div><div class="arrow">→</div><div class="node bad">AC_VI<b>Video ✕</b></div></div>
       </div>
       <div class="f left mt2" data-f="2">
-        <p class="small" style="margin:0 0 8px"><b>RFC 8325:</b> EF → UP 6</p>
-        <div class="flow"><div class="node">DSCP 46<b>EF</b></div><div class="arrow">→</div><div class="node">mapa explícito<b>QosClassifier</b></div><div class="arrow">→</div><div class="node">UP <b>6</b></div><div class="arrow">→</div><div class="node good">AC_VO<b>Voice ✓</b></div></div>
+        <p class="small" style="margin:0 0 8px"><b>RFC 8325:</b> tabela explícita, ignora os bits</p>
+        <div class="flow"><div class="node">DSCP 46<b>101110</b></div><div class="arrow">→</div><div class="node">tabela (EF → 6)<b>QosClassifier</b></div><div class="arrow">→</div><div class="node">UP 6<b>110</b></div><div class="arrow">→</div><div class="node good">AC_VO<b>Voice ✓</b></div></div>
       </div>
     </div>
   </div>
@@ -698,12 +699,12 @@
         <g><rect x="30" y="24" width="240" height="66" rx="12" fill="#fbf4f4" stroke="#980000" stroke-width="2"/><text x="150" y="50">CrashBurstApp</text><text x="150" y="74" font-size="14" font-weight="500">DSCP 46 · seq · t₀ · 8 cópias</text></g>
         <g><rect x="30" y="108" width="240" height="56" rx="12" fill="#fff" stroke="#cfd5de" stroke-width="2"/><text x="150" y="132">UDP 9002 → 9001</text><text x="150" y="154" font-size="14" font-weight="500">multicast 224.0.0.1</text></g>
         <g><rect x="30" y="182" width="240" height="56" rx="12" fill="#fbf4f4" stroke="#980000" stroke-width="2"/><text x="150" y="206">IPv4 + QosClassifier</text><text x="150" y="228" font-size="14" font-weight="500">DSCP 46 → UP 6 → AC_VO</text></g>
-        <g><rect x="30" y="256" width="240" height="66" rx="12" fill="#fbf4f4" stroke="#980000" stroke-width="2"/><text x="150" y="282">MAC: queue Voice</text><text x="150" y="306" font-size="14" font-weight="500">adaptativas: abre proteção</text></g>
+        <g><rect x="30" y="256" width="240" height="66" rx="12" fill="#fbf4f4" stroke="#980000" stroke-width="2"/><text x="150" y="282">MAC: queue Voice</text><text x="150" y="306" font-size="14" font-weight="500">adaptativas: entra em blocking</text></g>
         <g><rect x="30" y="340" width="240" height="56" rx="12" fill="#fff" stroke="#cfd5de" stroke-width="2"/><text x="150" y="364">rádio 802.11p</text><text x="150" y="386" font-size="14" font-weight="500">12 Mbit/s · sem ACK</text></g>
         <g><rect x="490" y="24" width="240" height="66" rx="12" fill="#eaf7f1" stroke="#2a9d6f" stroke-width="2.5"/><text x="610" y="50">CritPacketSender</text><text x="610" y="74" font-size="14" font-weight="500">porta 9001 · 1ª cópia → idade</text></g>
         <g><rect x="490" y="108" width="240" height="56" rx="12" fill="#fff" stroke="#cfd5de" stroke-width="2"/><text x="610" y="142">UDP</text></g>
         <g><rect x="490" y="182" width="240" height="56" rx="12" fill="#fff" stroke="#cfd5de" stroke-width="2"/><text x="610" y="216">IPv4</text></g>
-        <g><rect x="490" y="256" width="240" height="66" rx="12" fill="#fbf4f4" stroke="#980000" stroke-width="2.5"/><text x="610" y="282">MAC: VO ouvido</text><text x="610" y="306" font-size="14" font-weight="500">adaptativas: abre proteção local</text></g>
+        <g><rect x="490" y="256" width="240" height="66" rx="12" fill="#fbf4f4" stroke="#980000" stroke-width="2.5"/><text x="610" y="282">MAC: VO ouvido</text><text x="610" y="306" font-size="14" font-weight="500">adaptativas: entra em blocking</text></g>
         <g><rect x="490" y="340" width="240" height="56" rx="12" fill="#fff" stroke="#cfd5de" stroke-width="2"/><text x="610" y="374">rádio</text></g>
       </g>
       <path d="M270 380 Q 380 440 490 380" stroke="#9aa6b8" stroke-width="3" fill="none" class="flowline"/>
@@ -715,12 +716,12 @@
       <li>Multicast <code>224.0.0.1:9001</code>.</li>
       <li>Classificador: 46 → <b>Voice</b>.</li>
       <li>Sem ACK: cópia colidida = perdida.</li>
-      <li>Vizinho que <b>ouve</b> VO abre proteção local.</li>
+      <li>Vizinho que <b>ouve</b> VO entra em <b>blocking</b>.</li>
       <li>1ª cópia aceita → <b>idade do alerta</b>.</li>
     </ol>
   </div>
   <span class="f" data-f="3"></span>
-  <aside class="notes">(clique) O nó 0 cria o alerta e envia 8 cópias multicast. O classificador põe na queue Voice. Sem ACK: cópia colidida se perde. (clique) No vizinho, a MAC que ouve Voice abre a proteção local. A primeira cópia que chega define a idade do alerta. <b>~70 s</b></aside>
+  <aside class="notes">(clique) O nó 0 cria o alerta e envia 8 cópias multicast. O classificador põe na queue Voice. Sem ACK: cópia colidida se perde. (clique) No vizinho, a MAC que ouve Voice entra em blocking e segura o próprio BE. A primeira cópia que chega define a idade do alerta. <b>~70 s</b></aside>
 </section>
 
 <section class="slide" data-section="Implementação" data-time="70">
@@ -923,6 +924,17 @@
   <aside class="notes">(clique) 8 cópias por alerta; o receptor aceita a primeira íntegra. (clique) Exemplo: no EDCA chega na terceira; na emergency, na primeira. A métrica soma essas cópias com erro. (clique) A emergency corta o BE dos 3 emissores: acesso de 78 para 61 %. (clique) O alcance não muda. (clique) O ganho é tempo: mediana de 2,0 para 0,83 ms. (clique) Menos colisões significa chegar antes, não mais longe. <b>~55 s</b></aside>
 </section>
 
+<section class="slide" data-section="Avaliação" data-time="45">
+  <h2><span class="kicker">Avaliação · Distribuição da idade do alerta (perfil high, 100 veículos)</span>Onde a emergency ganha: na primeira cópia</h2>
+  <div class="cmp"><b>Cenário</b>uniforme × hotspot · high<b>Métrica</b>distribuição da idade VO</div>
+  <div class="center"><img src="assets/fig_11_densidade_atraso_vo.png" class="f zoom" data-f="1" style="height:470px;border-radius:12px;border:1px solid var(--faint);background:#fff"></div>
+  <div class="grid2 mt">
+    <p class="small f up" data-f="2"><b>(a) Uniforme:</b> curvas iguais; formato = gerador.</p>
+    <p class="small f up" data-f="3"><b>(b) Hotspot:</b> mediana 2,0 → <b>0,83 ms</b> só na <span class="pol emergency">emergency</span>.</p>
+  </div>
+  <aside class="notes">(clique) A distribuição da idade de cada alerta, em escala log. (clique) Uniforme: as cinco curvas coincidem; o pico em 0,25 ms é a cópia que chega de primeira, e o platô até 2 ms é o jitter do gerador. Nenhuma política mexe nisso. (clique) Hotspot: muitas primeiras cópias se perdem e a mediana do DCF e do EDCA sobe para 2 ms. Só a emergency devolve os alertas ao primeiro pico: mediana 0,83 ms. O ganho não é um canal mais rápido; é a primeira cópia passar mais vezes. <b>~45 s</b></aside>
+</section>
+
 <section class="slide" data-section="Avaliação" data-time="60">
   <h2><span class="kicker">Avaliação · Hotspot, perfil high</span>Por que stable e guarded não ajudam</h2>
   <div class="cmp"><b>Cenário</b>hotspot · high<b>Métrica</b>acesso BE · atraso BE do acidentado</div>
@@ -992,10 +1004,10 @@
       <div class="dcard f up" data-f="3"><h4>medium/low: emergency ≈ EDCA</h4>Proteção ligada só ≈ ⅓ do tempo.</div>
       <div class="dcard f up" data-f="4" style="border-left-color:var(--vo)"><h4 style="color:var(--vo)">Só o canal: P95 por cópia (ms)</h4>
         <table class="dose" style="font-size:18px;margin:2px 0 6px"><tr><td class="pf" style="padding:3px 8px"></td><td style="padding:3px 8px">DCF</td><td style="padding:3px 8px">EDCA</td><td style="padding:3px 8px">emerg.</td></tr><tr><td class="pf" style="padding:3px 8px">high</td><td style="padding:3px 8px">6,80</td><td style="padding:3px 8px">3,36</td><td class="best" style="padding:3px 8px">0,77</td></tr><tr><td class="pf" style="padding:3px 8px">medium</td><td style="padding:3px 8px">2,90</td><td style="padding:3px 8px">3,02</td><td style="padding:3px 8px">2,94</td></tr><tr><td class="pf" style="padding:3px 8px">low</td><td style="padding:3px 8px">2,75</td><td style="padding:3px 8px">3,09</td><td style="padding:3px 8px">2,78</td></tr></table>
-        O resto da idade é <b>espera pela repetição</b>. <span class="tag bk" style="font-size:14px">Backups O, P</span></div>
+        O resto da idade é <b>espera pela repetição</b>. <span class="tag bk" style="font-size:14px">Backups N, O</span></div>
     </div>
   </div>
-  <aside class="notes">(clique) Tabela da idade do alerta nos três perfis. (clique) No high a emergency ganha: proteção quase sempre ligada. (clique) Em medium e low, empata com o EDCA: proteção ligada só um terço do tempo. (clique) Por que o high tem idade menor? Gerador: cópias a cada 5 ms em vez de 15 a 20. Medindo só o canal, por cópia, o high é o mais lento, como esperado, e a emergency cai para 0,77 ms. Detalhes nos backups O e P. <b>~70 s</b></aside>
+  <aside class="notes">(clique) Tabela da idade do alerta nos três perfis. (clique) No high a emergency ganha: proteção quase sempre ligada. (clique) Em medium e low, empata com o EDCA: proteção ligada só um terço do tempo. (clique) Por que o high tem idade menor? Gerador: cópias a cada 5 ms em vez de 15 a 20. Medindo só o canal, por cópia, o high é o mais lento, como esperado, e a emergency cai para 0,77 ms. Detalhes nos backups N e O. <b>~70 s</b></aside>
 </section>
 
 <section class="slide" data-section="Avaliação" data-time="45">
@@ -1335,18 +1347,7 @@
 </section>
 
 <section class="slide" data-section="Apêndice" data-time="0">
-  <h2><span class="kicker">Backup L · Distribuição do atraso Voice (perfil high, 100 veículos)</span>Onde a emergency ganha: na primeira cópia</h2>
-  <div class="cmp"><b>Cenário</b>uniforme × hotspot · high<b>Métrica</b>distribuição da idade VO</div>
-  <div class="center"><img src="assets/fig_11_densidade_atraso_vo.png" class="f zoom" data-f="1" style="height:470px;border-radius:12px;border:1px solid var(--faint);background:#fff"></div>
-  <div class="grid2 mt">
-    <p class="small f up" data-f="2"><b>(a) Uniforme:</b> curvas iguais; formato = gerador.</p>
-    <p class="small f up" data-f="3"><b>(b) Hotspot:</b> mediana 2,0 → <b>0,83 ms</b> só na <span class="pol emergency">emergency</span>.</p>
-  </div>
-  <aside class="notes">(clique) Distribuição do atraso de cada alerta. (clique) Uniforme: as cinco curvas coincidem; o formato é o do gerador. (clique) Hotspot: primeiras cópias se perdem; só a emergency devolve alertas ao primeiro pico, mediana 0,83 ms. <b>~60 s</b></aside>
-</section>
-
-<section class="slide" data-section="Apêndice" data-time="0">
-  <h2><span class="kicker">Backup M · Síntese</span>Onde o modelo supera o EDCA, e por quê</h2>
+  <h2><span class="kicker">Backup L · Síntese</span>Onde o modelo supera o EDCA, e por quê</h2>
   <div class="cmp"><b>Comparação</b>emergency vs EDCA</div>
   <div class="row">
     <div style="width:640px" class="f left" data-f="1">
@@ -1376,7 +1377,7 @@
 </section>
 
 <section class="slide" data-section="Apêndice" data-time="0">
-  <h2><span class="kicker">Backup N · Custo</span>Proteção vs. custo no espaço Δ (vs DCF, perfil high)</h2>
+  <h2><span class="kicker">Backup M · Custo</span>Proteção vs. custo no espaço Δ (vs DCF, perfil high)</h2>
   <div class="cmp"><b>Métrica</b>Δ P95 VO × Δ P95 BE vs DCF</div>
   <div class="row" style="align-items:center">
     <img src="assets/fig_04_vo_gain_vs_be_cost_highway_heavy.svg" class="f zoom" data-f="1" style="height:640px;border-radius:12px;border:1px solid var(--faint)">
@@ -1391,7 +1392,7 @@
 </section>
 
 <section class="slide" data-section="Apêndice" data-time="0">
-  <h2><span class="kicker">Backup O · Atraso por cópia</span>Idade do alerta × atraso por cópia × acesso MAC</h2>
+  <h2><span class="kicker">Backup N · Atraso por cópia</span>Idade do alerta × atraso por cópia × acesso MAC</h2>
   <div class="cmp"><b>Métrica</b>P95 VO (ms), três formas</div>
   <style>
     .pc { width:100%; border-collapse:collapse; font-size:18px; margin-top:10px; }
@@ -1423,7 +1424,7 @@
 </section>
 
 <section class="slide" data-section="Apêndice" data-time="0">
-  <h2><span class="kicker">Backup P · De onde vem a idade do alerta</span>Idade do alerta = canal + gerador</h2>
+  <h2><span class="kicker">Backup O · De onde vem a idade do alerta</span>Idade do alerta = canal + gerador</h2>
   <div class="cmp"><b>Métrica</b>idade média VO = canal + gerador</div>
   <!-- generated by scripts/plot_vo_age_decomposition.py; same file: assets/fig_vo_age_decomposition.svg -->
   <svg class="f up" data-f="1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 600" style="display:block;width:100%;height:540px;margin:4px 0 0" font-family="Helvetica Neue, Segoe UI, Arial, sans-serif" role="img" aria-label="Idade média do alerta Voice dividida em canal e gerador, por carga, perfil e política">
