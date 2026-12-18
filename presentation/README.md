@@ -38,6 +38,8 @@ A slide and step can be linked directly: `index.html#/19/3`.
 
 Every number on the slides comes from the dissertation (Chapter 6 tables and text) or from the hotspot `.sca` scalars of the same runs. The hotspot channel-grant shares (DCF 100 %, EDCA/stable/guarded 78 %, emergency 61 %) and the share of the crash node's BE dropped by emergency (≈ 42 %) are three-seed averages of `channelAccessGranted:count` on `edcaf[1]` (or the DCF channel access for `plain`) and `beDroppedWhileBlockedCount`.
 
+The Voice alert-age P50 on the hotspot slide ("Só a emergency recupera o serviço Voice") is not in the dissertation. It is the per-run median of `voEndToEndDelay:vector` over all `node[*].app[0]` receivers, averaged over the three seeds, with the same linear interpolation the KPI dashboard uses for P95 (the same computation reproduces the slide's P95 exactly). Values (ms): DCF 2.00, EDCA 2.05, stable 2.05, guarded 2.04, emergency 0.83.
+
 ## Original source deck
 
 `original/` holds the SBESC 2026 deck this defense deck was trimmed from: the `.pptx`, the full pt-BR HTML (`index.html`, 57 slides) and the English HTML (`index-en.html`, with English figures in `assets/en/`). It is kept as reference only; the defense deck is edited directly in `index.html` above.

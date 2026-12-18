@@ -882,16 +882,24 @@
       <div class="chart-x axis"><span>DCF</span><span>EDCA</span><span>stable</span><span>guarded</span><span>emerg.</span></div>
     </div>
     <div class="col">
-      <h3 class="center">Idade do alerta VO: P95 (ms) · faixa</h3>
-      <div class="chart axis f" data-f="2" style="height:290px"><div class="gl" style="bottom:0%"><span>0</span></div><div class="gl" style="bottom:20%"><span>5</span></div><div class="gl" style="bottom:40%"><span>10</span></div><div class="gl" style="bottom:60%"><span>15</span></div><div class="gl" style="bottom:80%"><span>20</span></div><div class="gl" style="bottom:100%"><span>25</span></div>
+      <style>
+        .chart.dual .b i { position:relative; background:color-mix(in srgb, var(--c) 35%, #fff); }
+        .chart.dual .b i b { position:absolute; left:0; right:0; bottom:0; height:var(--m); background:var(--c); }
+        .chart.dual .b i em { position:absolute; left:0; right:0; bottom:calc(var(--m) + 4px); text-align:center; font-style:normal; font-size:16px; font-weight:800; color:#2b2f36; }
+        .p50lg { text-align:center; font-size:15px; color:var(--muted); margin:6px 0 0 64px; }
+        .p50lg i { display:inline-block; width:12px; height:12px; border-radius:2px; vertical-align:-1px; margin:0 4px 0 10px; }
+      </style>
+      <h3 class="center">Idade do alerta VO: P50 e P95 (ms) · faixa</h3>
+      <div class="chart axis dual f" data-f="2" style="height:290px"><div class="gl" style="bottom:0%"><span>0</span></div><div class="gl" style="bottom:20%"><span>5</span></div><div class="gl" style="bottom:40%"><span>10</span></div><div class="gl" style="bottom:60%"><span>15</span></div><div class="gl" style="bottom:80%"><span>20</span></div><div class="gl" style="bottom:100%"><span>25</span></div>
         <div class="refline" style="bottom:100%"><span>25 ms</span></div>
-        <div class="b c-plain" style="--h:73.8%"><span class="v">18,5 <small>[16,1–19,9]</small></span><i></i></div>
-        <div class="b c-edca" style="--h:79.8%"><span class="v">20,0</span><i></i></div>
-        <div class="b c-stable" style="--h:84.2%"><span class="v">21,0</span><i></i></div>
-        <div class="b c-guarded" style="--h:80.2%"><span class="v">20,0</span><i></i></div>
-        <div class="b c-emergency" style="--h:58.2%"><span class="v">14,6 <small>[11,8–16,0]</small></span><i></i></div>
+        <div class="b c-plain" style="--h:73.8%"><span class="v">18,5 <small>[16,1–19,9]</small></span><i style="--m:10.84%"><b></b><em>2,00</em></i></div>
+        <div class="b c-edca" style="--h:79.8%"><span class="v">20,0</span><i style="--m:10.29%"><b></b><em>2,05</em></i></div>
+        <div class="b c-stable" style="--h:84.2%"><span class="v">21,0</span><i style="--m:9.76%"><b></b><em>2,05</em></i></div>
+        <div class="b c-guarded" style="--h:80.2%"><span class="v">20,0</span><i style="--m:10.15%"><b></b><em>2,04</em></i></div>
+        <div class="b c-emergency" style="--h:58.2%"><span class="v">14,6 <small>[11,8–16,0]</small></span><i style="--m:5.68%"><b></b><em>0,83</em></i></div>
       </div>
       <div class="chart-x axis"><span>DCF</span><span>EDCA</span><span>stable</span><span>guarded</span><span>emerg.</span></div>
+      <div class="p50lg f" data-f="2"><i style="background:#7b8494"></i>P50 (mediana)<i style="background:#d3d6dc"></i>P95</div>
     </div>
   </div>
   <div class="grid4 mt">
@@ -901,7 +909,7 @@
     <div class="card center f up" data-f="5"><div class="big">≈ 10</div><div class="small">receptores/alerta, em todas</div></div>
   </div>
   <p class="tiny f" data-f="5" style="margin:8px 0 0">Faixas de P95 da emergency não se sobrepõem às demais.</p>
-  <aside class="notes">(clique) Média: referências em torno de 4,5 ms; emergency 2,78. (clique) P95: referências entre 18,5 e 21 ms; emergency 14,6, sem sobreposição entre sementes. (clique) Menos 39 % na média e 21 % no P95 versus DCF. (clique) 29 % menos colisões que o EDCA. (clique) Alcance igual: uns 10 receptores. <b>~60 s</b></aside>
+  <aside class="notes">(clique) Média: referências em torno de 4,5 ms; emergency 2,78. (clique) P95: referências entre 18,5 e 21 ms; emergency 14,6, sem sobreposição entre sementes. Na base de cada barra, a mediana: cerca de 2 ms nas referências e 0,83 ms na emergency. (clique) Menos 39 % na média e 21 % no P95 versus DCF. (clique) 29 % menos colisões que o EDCA. (clique) Alcance igual: uns 10 receptores. <b>~60 s</b></aside>
 </section>
 
 <section class="slide" data-section="Avaliação" data-time="55">
@@ -1090,25 +1098,46 @@
   <aside class="notes">(clique) Carga uniforme: nenhum ganho de Voice. (clique) Só custo para o BE. (clique) Carga concentrada e alertas frequentes: a emergency ajuda, ao preço de 16 mil BE descartados. (clique) A resposta depende de como a carga se distribui em torno do acidente. <b>~55 s</b></aside>
 </section>
 
-<section class="slide" data-section="Conclusão" data-time="65">
-  <h2><span class="kicker">Implicações práticas</span>O que um projetista de V2X deve fazer?</h2>
-  <div class="grid2">
-    <div class="card f up" data-f="1"><h3>✓ Marcar e mapear</h3><p class="small">DSCP 46 → Voice explícito. <b>Medir antes de implantar.</b></p></div>
-    <div class="card f up" data-f="2"><h3>⚡ Escalonar sob demanda</h3><p class="small">Descartar BE só em <b>congestionamento concentrado</b>. Só adiar não ajuda.</p></div>
+<section class="slide" data-section="Conclusão" data-time="75">
+  <h2><span class="kicker">Implicações práticas</span>Diretrizes de projeto, camada por camada</h2>
+  <style>
+    .g33t td { vertical-align:top; line-height:1.3; }
+    .g33t td:first-child { white-space:nowrap; font-weight:800; }
+    .g33t td:first-child small { display:block; font-weight:500; font-size:14px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+    .g33t td:nth-child(2) { width:32%; }
+    .g33t td:nth-child(3) { font-size:17px; color:#2b2f36; }
+    .bc { margin-top:14px; font-size:16px; }
+    .bc-row, .bc-ax { display:flex; align-items:center; height:30px; }
+    .bc-l { flex:0 0 250px; white-space:nowrap; font-weight:700; color:var(--ink); }
+    .bc-l small { font-weight:500; color:var(--muted); }
+    .bc-t { flex:1; position:relative; height:100%; }
+    .bc-row .bc-t::before { content:""; position:absolute; left:0; right:0; top:11px; height:8px; border-radius:4px; background:linear-gradient(90deg,#eef1f3 62.5%,#f9d9d4 62.5%); }
+    .bc-t .bd { position:absolute; top:7px; height:16px; min-width:6px; border-radius:4px; background:var(--plain); }
+    .bc-t .pt { position:absolute; top:4px; width:5px; height:22px; margin-left:-2px; background:var(--emergency); border-radius:2px; }
+    .bc-t .bv { position:absolute; top:5px; font-weight:800; white-space:nowrap; color:var(--ink); }
+    .bc-t .bv.r { transform:translateX(-100%); }
+    .bc-ax .bc-t span { position:absolute; transform:translateX(-50%); font-size:14px; color:var(--muted); }
+    .bc-ref { position:absolute; top:22px; bottom:-4px; border-left:3px dashed var(--navy); }
+    .bc-ref span { position:absolute; bottom:-24px; left:50%; transform:translateX(-50%); font-size:15px; font-weight:800; color:var(--navy); white-space:nowrap; }
+    .bc-wrap { position:relative; }
+    .bc-wrap .bc-refbox { position:absolute; left:250px; right:0; top:0; bottom:0; pointer-events:none; }
+  </style>
+  <table class="t compact g33t" style="margin-top:6px">
+    <tr><th>Decisão</th><th>Recomendação</th><th>Evidência (100 veículos, média de 3 sementes)</th></tr>
+    <tr class="f up" data-f="1"><td>Classificação<small>IP → MAC</small></td><td>DSCP 46 → AC_VO (AIFSN 2, CW 3–7) como padrão</td><td>Uniforme: P95 VO 2,21–2,25 ms em todas; P95 BE 0,51 → 0,52 ms. Hotspot: BE da frota ≈ 2 → ≈ 370 ms só por trocar DCF por EDCA: <b>validar por implantação</b>.</td></tr>
+    <tr class="f up" data-f="2"><td>Supressão de BE<small>MAC</small></td><td><b>Não manter sempre ativa</b>: ligar no acidente, com contenção concentrada, e desligar depois; <b>descartar</b>, não só adiar</td><td>Uniforme: nenhum ganho VO, só custo (P95 BE 0,51 → 30,5 ms no stable; emergency descarta 11 % do BE). Hotspot high, emergency: −39 % média, −21 % P95 vs DCF, −29 % colisões VO vs EDCA, ao custo de 32 % do BE. Só adiar: P95 VO igual ao EDCA.</td></tr>
+    <tr class="f up" data-f="3"><td>Repetição<small>aplicação</small></td><td>Dimensionar o intervalo entre cópias <i>g</i> pelo orçamento de latência</td><td>Cada cópia perdida soma <i>g</i>. Medium/low (<i>g</i> = 15/20 ms): P95 28,9–37,2 ms em todas as políticas, com o canal a ≈ 3 ms por cópia: a MAC não recupera.</td></tr>
+    <tr class="f up" data-f="4"><td>Gatilho<small>segurança</small></td><td>Autenticar e limitar a taxa de quadros Voice</td><td>Qualquer nó que envie Voice faz os vizinhos segurarem o BE: vetor de negação de serviço.</td></tr>
+  </table>
+  <div class="bc bc-wrap">
+    <div class="bc-ax"><div class="bc-l" style="font-size:15px;color:var(--muted)">P95 da idade do alerta VO</div><div class="bc-t"><span style="left:0">0</span><span style="left:12.5%">5</span><span style="left:25%">10</span><span style="left:37.5%">15</span><span style="left:50%">20</span><span style="left:75%">30</span><span style="left:87.5%">35</span><span style="left:100%;transform:translateX(-100%);white-space:nowrap">40 ms</span></div></div>
+    <div class="bc-row f" data-f="1"><div class="bc-l">Uniforme · high <small>(todas)</small></div><div class="bc-t"><span class="bd" style="left:5.53%;width:0.1%;background:var(--ok)"></span><span class="bv" style="left:7%">2,21–2,25</span></div></div>
+    <div class="bc-row f" data-f="1"><div class="bc-l">Uniforme · med./low <small>(todas)</small></div><div class="bc-t"><span class="bd" style="left:11.53%;width:0.75%;background:var(--ok)"></span><span class="bv" style="left:13.6%">4,61–4,91</span></div></div>
+    <div class="bc-row f" data-f="2"><div class="bc-l">Hotspot · high <small>(cinza: demais)</small></div><div class="bc-t"><span class="pt" style="left:36.4%"></span><span class="bv r" style="left:35.3%;color:var(--emergency)">emergency 14,6</span><span class="bd" style="left:46.13%;width:6.47%"></span><span class="bv" style="left:53.2%;font-size:15px">18,5–21,0</span></div></div>
+    <div class="bc-row f" data-f="3"><div class="bc-l">Hotspot · med./low <small>(todas)</small></div><div class="bc-t"><span class="bd" style="left:72.35%;width:20.7%;background:var(--vo)"></span><span class="bv" style="left:82.7%;transform:translateX(-50%);color:#fff">28,9–37,2</span></div></div>
+    <div class="bc-refbox"><div class="bc-ref" style="left:62.5%"><span>25 ms · 3GPP TS 22.186</span></div></div>
   </div>
-  <h3 class="mt2 f" data-f="3">P95 do alerta de acidente (DENM) vs. 25 ms</h3>
-  <style>.g33 .tick{z-index:2;background:#fff;padding:0 6px} .g33 .mk.mtop i{height:57px} .g33 .rowlab{position:absolute;right:0;top:-6px;font-size:16px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em} .g33b{position:relative;height:84px;margin:0 20px} .g33b .axis{position:absolute;left:0;right:0;top:30px;height:14px;border-radius:7px;background:#eef1f3} .g33b .band{position:absolute;top:26px;height:22px;border-radius:6px;background:#009a85} .g33b .pt{position:absolute;top:22px;width:4px;height:30px;margin-left:-2px;background:currentColor} .g33b .ref{position:absolute;top:10px;height:54px;border-left:3px dashed var(--navy)} .g33b .lab{position:absolute;top:22px;font-size:19px;line-height:1.25;color:var(--ink)}</style>
-  <div class="gauge g33" style="height:160px;margin-top:10px">
-    <div class="rowlab f" data-f="3">idade do alerta (e2e)</div>
-    <div class="axis" style="background:linear-gradient(90deg,#d7efe3 0%,#fbeac2 55%,#f9d0c8 71.4%,#f2a59b 100%)"></div>
-    <div class="tick" style="left:0">0</div><div class="tick" style="left:14.29%">5</div><div class="tick" style="left:28.57%">10</div><div class="tick" style="left:42.86%">15</div><div class="tick" style="left:57.14%">20</div><div class="tick" style="left:71.43%">25</div><div class="tick" style="left:85.71%">30</div><div class="tick" style="left:100%">35 ms</div>
-    <div class="mk mtop f" data-f="3" style="--x:6.3%;color:var(--ok)"><span>uniforme high 2,2</span><i></i></div>
-    <div class="mk f" data-f="3" style="--x:13.7%;color:var(--ok);top:70px"><i style="height:62px"></i><span>uniforme medium/low 4,6–4,9</span></div>
-    <div class="mk mtop f" data-f="4" style="--x:55%;color:var(--vo)"><span>DCF/EDCA hotspot 18,5–20</span><i></i></div>
-    <div class="mk f" data-f="5" style="--x:41.7%;color:var(--accent);top:70px"><i style="height:62px"></i><span>emergency hotspot 14,6</span></div>
-    <div class="mk mtop f" data-f="3" style="--x:71.43%;color:var(--navy)"><span>25 ms</span><i></i></div>
-  </div>
-  <aside class="notes">(clique) Marque o alerta com DSCP 46 e mapeie para Voice, mas meça: no hotspot o EDCA sozinho piorou muito o BE. (clique) Descarte BE só em congestionamento concentrado; só adiar não ajuda. (clique) Contra os 25 ms: uniforme fica longe. (clique) Hotspot, DCF e EDCA chegam perto. (clique) A emergency traz para 14,6. <b>~65 s</b></aside>
+  <aside class="notes">Quatro decisões de projeto, uma por camada, cada uma com a evidência. (clique) Classificação: DSCP 46 para Voice é um bom padrão; em carga uniforme custa quase nada, mas no hotspot só a troca de DCF por EDCA levou o BE da frota de 2 para 370 ms, então tem que ser medido em cada implantação. Na régua, uniforme fica muito abaixo dos 25 ms em todas as políticas. (clique) Supressão: não deixar sempre ligada. Em carga uniforme ela não melhora o alerta e só custa: o stable leva o P95 do BE de 0,5 para 30 ms, e a emergency descarta 11 % do BE. Então liga no acidente, com contenção concentrada, e desliga depois; e tem que descartar, porque só adiar não mudou o P95. No hotspot high a emergency traz o P95 para 14,6 contra 18,5 a 21. (clique) Repetição: com cópias a cada 15 ou 20 ms, perder a primeira já custa um intervalo inteiro; o P95 passa dos 25 ms em todas as políticas, embora o canal entregue cada cópia em cerca de 3 ms. Isso se resolve no gerador, não na MAC. (clique) Gatilho: precisa de autenticação e limite de taxa, senão um Voice forjado vira negação de serviço. <b>~75 s</b></aside>
 </section>
 
 <section class="slide" data-section="Conclusão" data-time="45">
