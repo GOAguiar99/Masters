@@ -99,6 +99,8 @@
   const visible = (sec) => {
     const c = sec.cloneNode(true);
     c.querySelectorAll('aside.notes, style, script, .acr').forEach((n) => n.remove());
+    // espaço entre elementos: sem isso o kicker gruda no título ("DCFCSMA/CA") e a sigla não é reconhecida
+    c.querySelectorAll('*').forEach((n) => n.after(' '));
     return c.textContent.replace(/\s+/g, ' ');
   };
   const line = ([k, ex, d]) =>
@@ -112,7 +114,9 @@
   slides.forEach((sec, i) => {
     if (sec.classList.contains('nochrome') || sec.id === 's-bio') return;
     const t = visible(sec);
-    const here = G.filter(([k]) => re[k].test(t) && !(last.has(k) && i - last.get(k) < GAP));
+    // data-acr="SIGLA ..." força a sigla na legenda daquele slide, mesmo que tenha aparecido há pouco
+    const force = (sec.dataset.acr || '').split(/\s+/).filter(Boolean);
+    const here = G.filter(([k]) => re[k].test(t) && (force.includes(k) || !(last.has(k) && i - last.get(k) < GAP)));
     here.forEach((g) => { if (!last.has(g[0])) used.push(g); last.set(g[0], i); });
     if (!here.length) return;
     const div = document.createElement('div');

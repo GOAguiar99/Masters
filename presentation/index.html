@@ -7,16 +7,23 @@
 <link rel="stylesheet" href="style.css?v=9">
 <style>
 /* ---------- regras específicas de slides ---------- */
-#s-fsm.step-1 #st-listen rect, #s-fsm.step-2 #st-block rect, #s-fsm.step-3 #st-block rect,
-#s-fsm.step-4 #st-send rect, #s-fsm.step-5 #st-block rect, #s-fsm.step-6 #st-listen rect { fill: #f8eded; stroke: var(--accent); stroke-width: 5; }
-#s-fsm.step-2 #e-demand path, #s-fsm.step-4 #e-txstart path, #s-fsm.step-5 #e-txend path,
-#s-fsm.step-6 #e-expire path, #s-fsm.step-7 #e-skip path, #s-fsm.step-7 #e-closed path { stroke: var(--accent); stroke-width: 5; }
-#s-fsm.step-2 #e-demand text, #s-fsm.step-4 #e-txstart text, #s-fsm.step-5 #e-txend text,
-#s-fsm.step-6 #e-expire text, #s-fsm.step-7 #e-skip text, #s-fsm.step-7 #e-closed text { fill: var(--accent); font-weight: 700; }
+/* FSM em dois passes: 1-3 vizinhos (listening <-> blocking), 4-5 nó acidentado (sending) */
+#s-fsm.step-1 #st-listen rect, #s-fsm.step-1 #st-block rect, #s-fsm.step-2 #st-block rect,
+#s-fsm.step-3 #st-listen rect, #s-fsm.step-4 #st-send rect, #s-fsm.step-4 #st-block rect,
+#s-fsm.step-5 #st-listen rect, #s-fsm.step-5 #st-send rect { fill: #f8eded; stroke: var(--accent); stroke-width: 5; }
+#s-fsm.step-1 #e-demand path, #s-fsm.step-3 #e-expire path, #s-fsm.step-4 #e-txstart path, #s-fsm.step-4 #e-txend path,
+#s-fsm.step-5 #e-skip path, #s-fsm.step-5 #e-closed path { stroke: var(--accent); stroke-width: 5; }
+#s-fsm.step-1 #e-demand text, #s-fsm.step-3 #e-expire text, #s-fsm.step-4 #e-txstart text, #s-fsm.step-4 #e-txend text,
+#s-fsm.step-5 #e-skip text, #s-fsm.step-5 #e-closed text { fill: var(--accent); font-weight: 700; }
+/* no passe dos vizinhos, o que só o nó 0 usa fica apagado */
+#s-fsm .n0 { transition: opacity .4s; }
+#s-fsm.step-1 .n0, #s-fsm.step-2 .n0, #s-fsm.step-3 .n0 { opacity: .18; }
+.fsm .role { font-size: 16px; font-weight: 800; letter-spacing: .04em; }
+.fsm .role.all { fill: #1f5f99; } .fsm .role.crash { fill: var(--vo); }
 .fsm-caption { position: absolute; left: 96px; right: 96px; bottom: 60px; height: 120px; }
 .fsm-caption > div { position: absolute; inset: 0; opacity: 0; transition: opacity .4s; font-size: 26px; line-height: 1.4; }
-#s-fsm.step-0 .cap0, #s-fsm.step-1 .cap1, #s-fsm.step-2 .cap2, #s-fsm.step-3 .cap3, #s-fsm.step-4 .cap4,
-#s-fsm.step-5 .cap5, #s-fsm.step-6 .cap6, #s-fsm.step-7 .cap7, #s-fsm.step-8 .cap8 { opacity: 1; }
+#s-fsm.step-0 .cap0, #s-fsm.step-1 .cap1, #s-fsm.step-2 .cap2, #s-fsm.step-3 .cap3,
+#s-fsm.step-4 .cap4, #s-fsm.step-5 .cap5, #s-fsm.step-6 .cap6 { opacity: 1; }
 
 .pkt { offset-path: path('M 150 40 L 150 470 L 610 470 L 610 40'); offset-rotate: 0deg; }
 .play.on .pkt { animation: travel 4.2s var(--ease) infinite; }
@@ -107,7 +114,7 @@
 <section class="slide" data-section="Intro" data-time="30">
   <h2>Roteiro</h2>
   <div class="agenda stagger auto">
-    <div>Motivação e problema<small>Alerta num canal disputado</small></div>
+    <div>Motivação e problema<small>Alerta de acidente (DENM) num canal disputado</small></div>
     <div>Fundamentação<small>DCF, EDCA, 802.11p/OCB, DSCP</small></div>
     <div>Trabalhos relacionados<small>Posicionamento</small></div>
     <div>Modelo do sistema<small>Tráfego, 5 políticas, controlador</small></div>
@@ -143,7 +150,7 @@
       <span class="bpulse go" style="left:1300px;top:300px;--del:1.3s"></span>
     </div>
     <div class="f" data-f="1" style="position:absolute;left:1010px;top:150px;color:#ffd8cf;font-weight:800;font-size:22px">ALERTA DE ACIDENTE (DENM)</div>
-    <div class="f" data-f="2" style="position:absolute;left:30px;top:16px;color:#cfe2fa;font-weight:700;font-size:20px">mensagens de rotina (CAM)</div>
+    <div class="f" data-f="2" style="position:absolute;left:30px;top:16px;color:#cfe2fa;font-weight:700;font-size:20px">pacotes de rotina (CAM)</div>
   </div>
   <div class="grid2 mt">
     <div class="f up" data-f="3"><p style="margin:0;font-size:28px">Quem vem atrás <b>não vê</b> o perigo.<br>O aviso V2X chega <b>antes</b>.</p></div>
@@ -184,16 +191,16 @@
       </div>
     </div>
   </div>
-  <div class="f up callout" data-f="2" style="margin-top:14px;padding-top:14px;padding-bottom:14px">Mas o acesso é <b>por contenção</b>: ninguém reserva o canal para o alerta.</div>
+  <div class="f up callout" data-f="2" style="margin-top:14px;padding-top:14px;padding-bottom:14px">Mas o acesso é <b>por contenção</b>: ninguém reserva o canal para o alerta de acidente (DENM).</div>
   <div class="cite">IEEE 802.11-2020 (OCB, PHY OFDM de 10 MHz); ETSI EN 302 663 (ITS-G5); Jiang e Delgrossi (2008); Naik et al. (2019).</div>
   <aside class="notes">802.11p: Wi-Fi para veículos, 5,9 GHz, canais de 10 MHz, sem AP. Uso um canal a 12 Mbit/s, igual em todas as políticas. (clique) Por que ele: TSN não alcança carros em movimento, celular depende de cobertura, sidelink é outro rádio. (clique) O problema: o acesso é por contenção; ninguém reserva o canal. <b>~60 s</b></aside>
 </section>
 
 <section class="slide" data-section="Motivação" data-time="55">
-  <h2><span class="kicker">O problema</span>O alerta espera atrás dos frames de rotina</h2>
+  <h2><span class="kicker">O problema</span>O alerta de acidente espera atrás dos frames de rotina</h2>
   <div class="f play" data-f="1" style="position:relative;margin:20px 0 0 170px;width:1180px">
     <div class="tl" style="margin-bottom:30px">
-      <div class="tl-label">Vizinhos (CAM)</div>
+      <div class="tl-label">Rotina (CAM)</div>
       <div class="blk be seq" style="left:0;width:140px;--d:0s">CAM</div>
       <div class="blk be seq" style="left:240px;width:140px;--d:.9s">CAM</div>
       <div class="blk be seq" style="left:480px;width:140px;--d:1.8s">CAM</div>
@@ -225,19 +232,19 @@
 </section>
 
 <section class="slide" data-section="Motivação" data-time="50">
-  <h2><span class="kicker">A lacuna e este trabalho</span>Priorizar o alerta só com mecanismos padrão</h2>
+  <h2><span class="kicker">A lacuna e este trabalho</span>Priorizar o alerta de acidente só com mecanismos padrão</h2>
   <div class="callout gray" style="font-size:23px;margin:-14px 0 22px">Soluções existentes exigem <b>sincronização ou infraestrutura</b>. Falta: proteção <b>local, por evento</b>, medindo <b>ganho e custo</b>.</div>
   <div class="row" style="align-items:stretch">
     <div class="col">
-      <div class="card f left" data-f="1" style="border-left:8px solid var(--be)"><h3 class="be-t">Todos os veículos</h3><p><b>CAM</b> periódica (rotina).</p></div>
-      <div class="card f left mt" data-f="2" style="border-left:8px solid var(--vo)"><h3 class="vo-t">Um veículo acidentado</h3><p><b>DENM</b> em bursts, marcada como prioritária.</p></div>
+      <div class="card f left" data-f="1" style="border-left:8px solid var(--be)"><h3 class="be-t">Todos os veículos</h3><p><b>Pacotes de rotina (CAM)</b> periódicos.</p></div>
+      <div class="card f left mt" data-f="2" style="border-left:8px solid var(--vo)"><h3 class="vo-t">Um veículo acidentado</h3><p><b>Alerta de acidente (DENM)</b> em bursts, marcado como prioritário.</p></div>
       <div class="card f left mt" data-f="4"><h3>Simulado</h3><p>OMNeT++ · INET · Veins · SUMO</p></div>
     </div>
     <div class="col f right" data-f="3">
       <h3>Cinco políticas MAC padrão</h3>
       <div class="stack mt">
         <div class="layer"><span><span class="pol plain">plain</span>&nbsp; referência DCF</span><span class="tiny">sem diferenciação</span></div>
-        <div class="layer"><span><span class="pol edca">edca_only</span>&nbsp; EDCA, DENM prioritária</span><span class="tiny">QoS padrão</span></div>
+        <div class="layer"><span><span class="pol edca">edca_only</span>&nbsp; EDCA, alerta (DENM) prioritário</span><span class="tiny">QoS padrão</span></div>
         <div class="layer study"><span><span class="pol stable">stable</span>&nbsp; janelas de proteção longas</span><span class="tiny">adia CAM nova</span></div>
         <div class="layer study"><span><span class="pol guarded">guarded</span>&nbsp; janelas curtas e justas</span><span class="tiny">adia CAM nova</span></div>
         <div class="layer study"><span><span class="pol emergency">emergency</span>&nbsp; ativação agressiva</span><span class="tiny">adia + <b>descarta</b> CAM</span></div>
@@ -250,10 +257,10 @@
 
 <section class="slide" data-section="Motivação" data-time="60">
   <h2><span class="kicker">Objetivo e contribuições</span>O que a dissertação se propõe a fazer</h2>
-  <div class="callout f up" data-f="1"><b>Objetivo.</b> Avaliar, por simulação, se a <b>DENM</b> obtém serviço <b>mensuravelmente melhor</b> que as <b>CAMs</b> usando só mecanismos MAC <b>locais e padronizados</b>, e <b>quanto isso custa</b> ao tráfego de rotina.</div>
-  <div class="callout gray f up mt" data-f="2"><b>Hipótese.</b> O <b>congestionamento aumenta o delay end-to-end</b> da DENM. Priorizá-la e <b>suprimir localmente as CAMs</b> enquanto o alerta está ativo <b>reduz esse delay</b>, sem sincronização nem infraestrutura, a um <b>custo mensurável</b> para as CAMs.</div>
+  <div class="callout f up" data-f="1"><b>Objetivo.</b> Avaliar, por simulação, se o <b>alerta de acidente (DENM)</b> obtém serviço <b>mensuravelmente melhor</b> que os <b>pacotes de rotina (CAM)</b> usando só mecanismos MAC <b>locais e padronizados</b>, e <b>quanto isso custa</b> ao tráfego de rotina.</div>
+  <div class="callout gray f up mt" data-f="2"><b>Hipótese.</b> Com o canal congestionado, o alerta de acidente (DENM) <b>demora mais para chegar</b>. Se cada veículo der prioridade ao alerta e <b>segurar os próprios pacotes de rotina enquanto ele estiver ativo</b>, o alerta <b>chega antes</b>, sem coordenação entre veículos nem infraestrutura. O preço é pago pelos pacotes de rotina, e <b>dá para medir</b>.</div>
   <div class="grid3 mt stagger f" data-f="3">
-    <div class="card"><div class="big" style="color:var(--accent)">1</div><h3 class="mt">Controlador MAC adaptativo</h3><p>DENM prioritária + EDCA com 3 modos → 5 políticas.</p></div>
+    <div class="card"><div class="big" style="color:var(--accent)">1</div><h3 class="mt">Controlador MAC adaptativo</h3><p>Alerta (DENM) prioritário + EDCA com 3 modos → 5 políticas.</p></div>
     <div class="card"><div class="big" style="color:var(--accent)">2</div><h3 class="mt">Artefato open-source</h3><p>Veins/INET/SUMO, carga uniforme e concentrada.</p><p class="tiny mono">github.com/GOAguiar99/veins-inet-qos</p></div>
     <div class="card hot"><div class="big" style="color:var(--accent)">3</div><h3 class="mt">Quando ligar a supressão</h3><p>Depende de <b>como a carga se distribui</b> em torno do acidente.</p></div>
   </div>
@@ -261,7 +268,7 @@
   <aside class="notes">(clique) Objetivo: avaliar se a DENM ganha serviço melhor que as CAMs só com MAC local e padrão, e a que custo. (clique) Hipótese: com o canal congestionado, a contenção aumenta o delay end-to-end da DENM; priorizá-la e suprimir as CAMs vizinhas durante o alerta reduz esse delay, sem infraestrutura, mas com custo para as CAMs. Spoiler: vale só quando a carga é concentrada. (clique) Contribuições: o controlador, o artefato aberto e, principalmente, quando ligar a supressão. (clique) Escopo limitado: um acidente, um salto, sem infraestrutura. <b>~60 s</b></aside>
 </section>
 
-<section class="slide" data-section="Fundamentação" data-time="80">
+<section class="slide" data-section="Fundamentação" data-time="80" data-acr="CSMA/CA">
   <style>
     .dcfx { position:relative; margin:58px 0 0 170px; width:1100px; height:300px; }
     .dcfx .mcast { position:absolute; top:266px; left:360px; font-size:17px; font-weight:700; color:var(--vo); white-space:nowrap; }
@@ -328,8 +335,8 @@
 </section>
 
 <section class="slide" data-section="Fundamentação" data-time="70">
-  <h2><span class="kicker">Fundamentação · IEEE 802.11e EDCA</span>Espera e sorteio por queue: o alerta sai na frente</h2>
-  <p class="muted" style="margin:-18px 0 10px;font-size:22px">No MAC, cada mensagem cai numa categoria: <b class="be">CAM → Best Effort (BE)</b> · <b class="vo">DENM → Voice (VO)</b></p>
+  <h2><span class="kicker">Fundamentação · IEEE 802.11e EDCA</span>Espera e sorteio por queue: o alerta de acidente sai na frente</h2>
+  <p class="muted" style="margin:-18px 0 10px;font-size:22px">No MAC, cada mensagem cai numa categoria: <b class="be">pacotes de rotina (CAM) → Best Effort (BE)</b> · <b class="vo">alerta de acidente (DENM) → Voice (VO)</b></p>
   <div class="row">
     <div class="col" style="flex:1.25">
       <div class="callout blue" style="font-size:26px;text-align:center">AIFS[AC] = SIFS + AIFSN[AC] · slot<div style="font-size:18px;font-weight:400;margin-top:4px">SIFS 32 µs · slot 13 µs</div></div>
@@ -350,7 +357,7 @@
         <li class="f up" data-f="4">No mesmo nó, empate → vence a AC mais alta.</li>
         <li class="f up" data-f="5">UP 6,7 → <b class="vo">VO</b> · UP 0,3 → <b class="be">BE</b></li>
       </ul>
-      <div class="callout mt f up" data-f="6" style="font-size:23px">Prioridade <b>estatística</b>, não garantia. As adaptativas não mudam esses valores: só controlam <b>quem disputa</b>.</div>
+      <div class="callout mt f up" data-f="6" style="font-size:23px">O alerta <b>costuma</b> ganhar, mas não ganha sempre. As políticas adaptativas <b>não mexem nesses números</b>: só decidem <b>quem entra na disputa</b>.</div>
     </div>
   </div>
   <div class="cite">IEEE 802.11e; Mangold et al. (2003); Kong et al. (2004); RFC 8325.</div>
@@ -385,7 +392,7 @@
     <div class="tl" style="height:64px"><div class="tl-label">Meio</div><div class="f lyr" data-f="1"><div class="blk busy" style="left:0px;width:120px">ocupado</div></div><div class="f lyr" data-f="5"><div class="blk busy" style="left:456px;width:170px">alerta no ar*</div></div><div class="f play lyr" data-f="6"><div class="blk busy seq" style="left:1118px;width:132px;--d:1.9s">BE no ar*</div></div></div>
     <div style="position:relative;height:30px"><div class="f lyr" data-f="2"><div class="tick" style="left:120px"><span>0</span></div><div class="tick" style="left:248px"><span>32</span></div><div class="tick" style="left:352px"><span>58</span></div><div class="tick" style="left:404px"><span>71</span></div><div class="tick" style="left:456px"><span>84 µs</span></div></div></div>
   </div>
-  <div class="excap"><div class="c0">Um <b class="vo">alerta (VO)</b> e um <b class="be">frame BE</b> disputam o canal.</div><div class="c1">Canal <b>ocupado</b>: os dois esperam.</div><div class="c2">Canal livre: todos esperam o <b>SIFS</b> (32 µs).</div><div class="c3">+ <b>AIFSN slots</b>: VO 2, BE 3 → AIFS <b>58</b> vs <b>71 µs</b>.</div><div class="c4"><b>Backoff</b>: VO sorteou 2 (0–3); BE sorteou 5 (0–15).</div><div class="c5">VO zera e <b>transmite</b>; BE <b>congela</b> em 4.</div><div class="c6">BE <b>paga o AIFS de novo</b>, retoma do 4 e transmite.</div><div class="c7"><b>SIFS</b> fixo · <b>AIFSN</b> = <i>quando</i> começa · <b>CW</b> = <i>quanto</i> conta.</div></div>
+  <div class="excap"><div class="c0">Um <b class="vo">alerta de acidente (DENM, VO)</b> e um <b class="be">frame BE</b> disputam o canal.</div><div class="c1">Canal <b>ocupado</b>: os dois esperam.</div><div class="c2">Canal livre: todos esperam o <b>SIFS</b> (32 µs).</div><div class="c3">+ <b>AIFSN slots</b>: VO 2, BE 3 → AIFS <b>58</b> vs <b>71 µs</b>.</div><div class="c4"><b>Backoff</b>: VO sorteou 2 (0–3); BE sorteou 5 (0–15).</div><div class="c5">VO zera e <b>transmite</b>; BE <b>congela</b> em 4.</div><div class="c6">BE <b>paga o AIFS de novo</b>, retoma do 4 e transmite.</div><div class="c7"><b>SIFS</b> fixo · <b>AIFSN</b> = <i>quando</i> começa · <b>CW</b> = <i>quanto</i> conta.</div></div>
   <div class="exnote">Escala: 4 px/µs. *Frames fora de escala (alerta ≈ 260 µs).</div>
   <span class="f" data-f="7"></span>
   <aside class="notes">(clique) Canal ocupado, os dois esperam. (clique) Todos esperam o SIFS, 32 µs. (clique) Depois os slots de AIFSN: Voice 58 µs, BE 71. (clique) Backoff: Voice sorteou 2, BE 5. (clique) Voice transmite; BE congela em 4. (clique) BE paga o AIFS de novo e transmite. (clique) Resumo: AIFSN decide quando começa, CW quanto conta. Em multicast o CW não dobra. <b>~75 s</b></aside>
@@ -435,7 +442,7 @@
   <h2><span class="kicker">Fundamentação · Do DSCP à interface aérea</span>O mapeamento para Voice não é automático</h2>
   <div class="row" style="align-items:center">
     <div style="width:380px">
-      <p class="small" style="margin:0">Alerta = <b>EF</b>, DSCP <b>46</b></p>
+      <p class="small" style="margin:0">Alerta de acidente (DENM) = <b>EF</b>, DSCP <b>46</b></p>
       <div class="mt" id="bits-wrap"><div class="bits"><span>1</span><span>0</span><span>1</span><span>1</span><span>1</span><span>0</span></div></div>
       <p class="tiny">Perfil de baixo atraso (RFC 4594).</p>
     </div>
@@ -501,7 +508,7 @@
     <tr><td><b>TSN / OFDMA</b></td><td>802.1Qbv, TWT; SBESC 2025</td><td>Ethernet ou AP + sincronização</td></tr>
     <tr class="hl"><td><b>Este trabalho</b></td><td>EDCA ciente de acidente</td><td>Só EDCA local</td></tr>
   </table>
-  <div class="callout mt2 f up" data-f="2" style="font-size:24px">Lacuna: <b>EDCA padrão</b> + supressão de BE <b>só durante o alerta</b>, medindo <b>ganho e custo</b>.</div>
+  <div class="callout mt2 f up" data-f="2" style="font-size:24px">Lacuna: <b>EDCA padrão</b> + supressão de BE <b>só durante o alerta de acidente (DENM)</b>, medindo <b>ganho e custo</b>.</div>
   <aside class="notes">(clique) Contenção forte funciona, mas exige sincronização ou outro rádio. Os estudos de contenção mostram que priorizar sempre custa. DCC é complementar. TSN e OFDMA, incluindo meu SBESC 2025, exigem AP. (clique) A lacuna: EDCA padrão, supressão só no alerta, medindo ganho e custo juntos. <b>~55 s</b></aside>
 </section>
 
@@ -530,7 +537,7 @@
     <div class="car-body"><span class="lbl">cada veículo = um host INET (<code>VeinsInetCar</code>)</span><span class="wheel" style="left:90px"></span><span class="wheel" style="right:90px"></span></div>
     <div class="ly study">
       <div class="trap"><div style="width:337px;background:#3b6ea5;color:#fff;clip-path:polygon(5.51% 0,94.49% 0,100% 100%,0 100%)"><span>7</span>APLICAÇÃO</div></div>
-      <div class="ann f up" data-f="1"><div><b>Marca:</b> BE = DSCP 0 · alerta = <b>DSCP 46</b></div><div class="inet">CritPacketSender · CrashBurstApp</div></div>
+      <div class="ann f up" data-f="1"><div><b>Marca:</b> BE = DSCP 0 · alerta de acidente (DENM) = <b>DSCP 46</b></div><div class="inet">CritPacketSender · CrashBurstApp</div></div>
       <div class="who f up" data-f="1"><span class="tag red">estudo</span></div>
     </div>
     <div class="ly">
@@ -569,7 +576,7 @@
 </section>
 
 <section class="slide" data-section="Modelo do sistema" data-time="75">
-  <h2><span class="kicker">Modelo do sistema · Tráfego</span>Duas classes: tráfego de fundo + alerta sobreposto</h2>
+  <h2><span class="kicker">Modelo do sistema · Tráfego</span>Duas classes: tráfego de fundo + alerta de acidente (DENM)</h2>
   <div class="f play" data-f="1" style="position:relative;height:200px;margin-left:170px;width:1180px">
     <div class="tl" style="height:60px;margin-bottom:28px">
       <div class="tl-label">todo veículo</div>
@@ -601,7 +608,7 @@
     table.map td:nth-child(3) { white-space:nowrap; }
   </style>
   <table class="t compact mt2 f up" data-f="2" style="margin-top:24px">
-    <tr><th>Perfil</th><th>BE (todo veículo)</th><th>Alerta VO (veículo acidentado, durante a janela)</th></tr>
+    <tr><th>Perfil</th><th>BE (todo veículo)</th><th>Alerta de acidente (DENM, VO): veículo acidentado, durante a janela</th></tr>
     <tr><td><code>low</code></td><td>exp. média 500 ms, 200 B</td><td>a cada 120 ms, 150 B · 3 cópias · intervalo 20 ms · jitter 5 ms</td></tr>
     <tr><td><code>medium</code></td><td>exp. média 250 ms, 320 B</td><td>a cada 75 ms, 180 B · 4 cópias · intervalo 15 ms · jitter 5 ms</td></tr>
     <tr class="hl"><td><code>high</code></td><td>exp. média 125 ms, 420 B</td><td>a cada 20 ms, 260 B · <b>8 cópias · intervalo 5 ms</b> · jitter 2 ms</td></tr>
@@ -609,8 +616,8 @@
   <div class="f up" data-f="3" style="margin-top:22px">
     <table class="t compact map">
       <tr><th>V2X real</th><th></th><th>Neste modelo</th></tr>
-      <tr><td>Rotina (<b>CAM</b>, BSM)</td><td class="arr">→</td><td><b class="be">Best Effort</b> · DSCP 0 (sintético)</td></tr>
-      <tr><td>Alerta (<b>DENM</b>)</td><td class="arr">→</td><td><b class="vo">Voice</b> · DSCP 46</td></tr>
+      <tr><td>Pacotes de rotina (<b>CAM</b>, BSM)</td><td class="arr">→</td><td><b class="be">Best Effort</b> · DSCP 0 (sintético)</td></tr>
+      <tr><td>Alerta de acidente (<b>DENM</b>)</td><td class="arr">→</td><td><b class="vo">Voice</b> · DSCP 46</td></tr>
     </table>
     <p class="small" style="margin-top:10px">Execução de <b>70 s</b>; acidente aos <b>30 s</b>.</p>
     <p class="small" style="margin-top:6px;padding:6px 12px;background:#fdf1f1;border-left:5px solid var(--vo);border-radius:6px">⚠ O perfil muda carga <b>e</b> gerador do alerta: comparo políticas <b>dentro</b> do perfil.</p>
@@ -635,32 +642,31 @@
 
 <section class="slide" id="s-fsm" data-section="Modelo do sistema" data-time="75">
   <h2><span class="kicker">Modelo do sistema · Controlador adaptativo</span>FSM local de três modos</h2>
-  <span class="f" data-f="1"></span><span class="f" data-f="2"></span><span class="f" data-f="3"></span><span class="f" data-f="4"></span>
-  <span class="f" data-f="5"></span><span class="f" data-f="6"></span><span class="f" data-f="7"></span><span class="f" data-f="8"></span>
+  <span class="f" data-f="1"></span><span class="f" data-f="2"></span><span class="f" data-f="3"></span>
+  <span class="f" data-f="4"></span><span class="f" data-f="5"></span><span class="f" data-f="6"></span>
   <svg viewBox="0 0 1400 560" width="1400" height="560" class="fsm" style="margin-top:-20px">
     <defs><marker id="arf" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="15" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#5d6675"/></marker></defs>
-    <g class="edge" id="e-skip"><path d="M220 210 C 220 40, 1180 40, 1180 210" stroke-dasharray="10 8" marker-end="url(#arf)"/><text x="700" y="58" text-anchor="middle">TX VO sem bloqueio prévio</text></g>
-    <g class="edge" id="e-closed"><path d="M1180 350 C 1180 545, 220 545, 220 350" stroke-dasharray="10 8" marker-end="url(#arf)"/><text x="700" y="536" text-anchor="middle">fim de TX VO, janela fechada</text></g>
-    <g class="edge" id="e-demand"><path d="M380 265 L 535 265" marker-end="url(#arf)"/><text x="458" y="168" text-anchor="middle">demanda VO</text><text x="458" y="192" text-anchor="middle" font-size="15">(VO local ou ouvido)</text></g>
-    <g class="edge" id="e-txstart"><path d="M860 250 L 1015 250" marker-end="url(#arf)"/><text x="938" y="236" text-anchor="middle">início TX VO própria</text></g>
-    <g class="edge" id="e-txend"><path d="M1020 310 C 965 360, 915 360, 865 310" marker-end="url(#arf)"/><text x="940" y="378" text-anchor="middle" font-size="15">fim TX / guarda, janela aberta</text></g>
+    <g class="edge n0" id="e-skip"><path d="M220 210 C 220 40, 1180 40, 1180 210" stroke-dasharray="10 8" marker-end="url(#arf)"/><text x="700" y="58" text-anchor="middle">TX VO sem bloqueio prévio</text></g>
+    <g class="edge n0" id="e-closed"><path d="M1180 350 C 1180 545, 220 545, 220 350" stroke-dasharray="10 8" marker-end="url(#arf)"/><text x="700" y="536" text-anchor="middle">fim de TX VO, janela fechada</text></g>
+    <g class="edge" id="e-demand"><path d="M380 265 L 535 265" marker-end="url(#arf)"/><text x="458" y="168" text-anchor="middle">demanda VO</text><text x="458" y="192" text-anchor="middle" font-size="15">(ouvido, ou VO local no nó 0)</text></g>
+    <g class="edge n0" id="e-txstart"><path d="M860 250 L 1015 250" marker-end="url(#arf)"/><text x="938" y="236" text-anchor="middle">início TX VO própria</text></g>
+    <g class="edge n0" id="e-txend"><path d="M1020 310 C 965 360, 915 360, 865 310" marker-end="url(#arf)"/><text x="940" y="378" text-anchor="middle" font-size="15">fim TX / guarda, janela aberta</text></g>
     <g class="edge" id="e-expire"><path d="M700 350 C 700 460, 260 460, 250 355" marker-end="url(#arf)"/><text x="475" y="468" text-anchor="middle">janela de proteção expira</text></g>
     <g class="state" id="st-listen"><rect x="60" y="210" width="320" height="140" rx="20"/><text x="220" y="262" text-anchor="middle">listening</text><text class="d" x="220" y="294" text-anchor="middle">padrão · EDCA comum</text><text class="d" x="220" y="318" text-anchor="middle">monitora queue VO + o ar</text></g>
     <g class="state" id="st-block"><rect x="540" y="210" width="320" height="140" rx="20"/><text x="700" y="262" text-anchor="middle">blocking</text><text class="d" x="700" y="294" text-anchor="middle">BE adiado (emergency descarta)</text><text class="d" x="700" y="318" text-anchor="middle">janela finita, com teto</text></g>
-    <g class="state" id="st-send"><rect x="1020" y="210" width="320" height="140" rx="20"/><text x="1180" y="262" text-anchor="middle">sending</text><text class="d" x="1180" y="294" text-anchor="middle">frames VO próprios no ar</text><text class="d" x="1180" y="318" text-anchor="middle">BE continua bloqueado</text></g>
+    <g class="state n0" id="st-send"><rect x="1020" y="210" width="320" height="140" rx="20"/><text x="1180" y="262" text-anchor="middle">sending</text><text class="d" x="1180" y="294" text-anchor="middle">frames VO próprios no ar</text><text class="d" x="1180" y="318" text-anchor="middle">BE continua bloqueado</text></g>
+    <text class="role all" x="220" y="200" text-anchor="middle">TODOS OS NÓS</text><text class="role all" x="700" y="200" text-anchor="middle">TODOS OS NÓS</text><text class="role crash n0" x="1196" y="200" text-anchor="start">SÓ O NÓ 0 (acidentado)</text>
   </svg>
   <div class="fsm-caption">
-    <div class="cap0">FSM local decide <b>quando o BE pode disputar</b>. EDCA intacto.</div>
-    <div class="cap1"><b>listening</b>: EDCA comum; observa a queue VO e o ar.</div>
-    <div class="cap2"><b>Um frame VO ouvido</b> basta para abrir a proteção.</div>
-    <div class="cap3"><b>blocking</b>: <span class="pol stable">stable</span>/<span class="pol guarded">guarded</span> <b>adiam</b> BE novo; <span class="pol emergency">emergency</span> <b>descarta</b>.</div>
-    <div class="cap4"><b>sending</b>: o VO do acidentado está no ar; BE segue bloqueado.</div>
-    <div class="cap5">Fim da TX → volta a <b>blocking</b> se a janela está aberta.</div>
-    <div class="cap6">Janela expira → <b>listening</b>.</div>
-    <div class="cap7">Atalho: VO local pode sair direto de <i>listening</i>.</div>
-    <div class="cap8">Molda a contenção; <b>não</b> reserva o meio.</div>
+    <div class="cap0">Cada nó roda a mesma FSM e decide sozinho <b>quando o próprio BE pode disputar</b>. EDCA intacto.</div>
+    <div class="cap1"><b>Vizinhos</b> (99 dos 100 nós): <b>um frame VO ouvido</b> basta para ir de <i>listening</i> a <i>blocking</i>.</div>
+    <div class="cap2"><b>blocking</b>: <span class="pol stable">stable</span>/<span class="pol guarded">guarded</span> <b>adiam</b> o BE novo; <span class="pol emergency">emergency</span> o <b>descarta</b>. Fila BE já em disputa não para.</div>
+    <div class="cap3">Janela expira → <b>listening</b>. Para os vizinhos, a FSM é <b>só isto</b>: listening ⇄ blocking.</div>
+    <div class="cap4"><b>Nó acidentado</b>: fila VO local passa do limiar → <i>blocking</i>; seu VO no ar → <b>sending</b>; fim da TX volta a <i>blocking</i> se a janela segue aberta.</div>
+    <div class="cap5">Casos de borda do nó 0: o 1º frame VO pode sair <b>antes</b> de a fila atingir o limiar (atalho); fim da TX com janela fechada → <i>listening</i>.</div>
+    <div class="cap6">Molda a contenção; <b>não</b> reserva o meio.</div>
   </div>
-  <aside class="notes">Máquina de três estados por nó. Listening: EDCA normal. Um frame Voice ouvido leva a blocking. Em blocking, stable e guarded adiam o BE novo; a emergency descarta. Atenção: a queue que já disputa não é interrompida; isso importa no hotspot. Sending: o próprio alerta no ar. A janela expira, volta a listening. Molda a contenção, não reserva o meio. <b>~75 s</b></aside>
+  <aside class="notes">Cada nó roda a mesma máquina de três estados, mas na simulação só o nó 0 envia Voice, então conto em dois passes. (clique) Os vizinhos, 99 dos 100 nós: começam em listening, EDCA normal. Basta ouvir um frame Voice para ir a blocking. (clique) Em blocking, stable e guarded adiam o BE que chega; a emergency descarta. Atenção: uma fila BE que já está disputando não é interrompida; isso importa no hotspot. (clique) Quando a janela expira, voltam a listening. Para os vizinhos é só isso, e é aí que está todo o efeito que eu meço: o BE deles sendo segurado ou descartado. (clique) O nó acidentado tem um estado a mais: quando sua fila Voice passa do limiar ele bloqueia o próprio BE e, quando o seu Voice ganha o canal, fica em sending; ao terminar volta a blocking se a janela continua aberta. (clique) Dois casos de borda, só dele: o primeiro frame pode sair antes de a fila chegar ao limiar, e ele pula direto para sending; e se a janela já fechou quando a transmissão termina, volta a listening. (clique) Molda a contenção, não reserva o meio. <b>~75 s</b></aside>
 </section>
 
 <section class="slide" data-section="Implementação" data-time="45">
@@ -690,7 +696,7 @@
 </section>
 
 <section class="slide" data-section="Implementação" data-time="70">
-  <h2><span class="kicker">Implementação · Caminho de um alerta</span>Do veículo acidentado à idade do alerta no vizinho</h2>
+  <h2><span class="kicker">Implementação · Caminho de um alerta de acidente (DENM)</span>Do veículo acidentado à idade do alerta no vizinho</h2>
   <div class="row">
     <svg viewBox="0 0 760 560" width="700" height="516" class="f play" data-f="1" style="flex:none">
       <g font-size="18" font-weight="700" text-anchor="middle">
@@ -744,18 +750,18 @@
       <rect x="617" y="236" width="518" height="18" rx="4" fill="#b03030"/>
       <text x="100" y="286" text-anchor="middle">0 s</text><text x="617" y="286" text-anchor="middle">30 s</text><text x="1135" y="286" text-anchor="middle">60 s</text><text x="1308" y="286" text-anchor="middle">70 s</text>
       <text x="300" y="230" fill="#2f6fb3" font-weight="700">BE de todos os veículos, a execução inteira</text>
-      <text x="740" y="230" fill="#b03030" font-weight="700">janela de alertas (Voice)</text>
+      <text x="740" y="230" fill="#b03030" font-weight="700">janela de alertas (DENM, Voice)</text>
     </g>
   </svg>
   <div class="grid3" style="margin-top:14px">
-    <div class="card f up" data-f="2"><h3>Carga uniforme</h3><p class="small">≈ 100 emissores <b>pequenos</b>. 10 e 100 veículos.</p></div>
+    <div class="card f up" data-f="2"><h3>Carga uniforme</h3><p class="small">Todos emitem <b>pouco</b> (até ≈ 100 emissores pequenos). 10 e 100 veículos.</p></div>
     <div class="card hot f up" data-f="3"><h3>Hotspot</h3><p class="small">+ <b>3 veículos</b> atrás do acidente a ≈ 2,4 Mbit/s: <b>poucos dominam</b>.</p></div>
-    <div class="card f up" data-f="4"><h3>Rádio e matriz</h3><p class="small">≈ 10 receptores/alerta. <b>5 políticas × 3 cargas × 3 sementes</b>.</p></div>
+    <div class="card f up" data-f="4"><h3>Rádio e matriz</h3><p class="small">≈ 10 receptores/alerta. Uniforme: <b>5 políticas × 3 cargas × 2 densidades × 3 sementes = 90</b>. Hotspot (100 veíc.): <b>5 × 3 × 3 = 45</b>.</p></div>
   </div>
-  <aside class="notes">(clique) Rodovia de 5 km, 3+3 faixas, 120 km/h. Nó 0 para aos 30 s e alerta por 30 s. Cada alerta chega a uns 10 veículos. (clique) Uniforme: uns 100 emissores pequenos. (clique) Hotspot: mais 3 veículos atrás do acidente a 2,4 Mbit/s cada. (clique) 5 políticas, 3 cargas, 3 sementes. <b>~70 s</b></aside>
+  <aside class="notes">(clique) Rodovia de 5 km, 3+3 faixas, 120 km/h. Nó 0 para aos 30 s e alerta por 30 s. Cada alerta chega a uns 10 veículos. (clique) Uniforme: uns 100 emissores pequenos. (clique) Hotspot: mais 3 veículos atrás do acidente a 2,4 Mbit/s cada. (clique) Uniforme: 5 políticas, 3 cargas, 2 densidades e 3 sementes, 90 execuções. Hotspot só com 100 veículos: 5 políticas, 3 cargas, 3 sementes, 45 execuções. <b>~70 s</b></aside>
 </section>
 
-<section class="slide" data-section="Avaliação" data-time="60">
+<section class="slide" data-section="Avaliação" data-time="70">
   <h2><span class="kicker">Avaliação · Configuração</span>Execuções, métricas e a idade do alerta</h2>
   <div class="grid3">
     <div class="card f up" data-f="1"><h3>Execuções</h3><p class="small">90 uniformes + 45 hotspot · <b>3 sementes</b>.</p></div>
@@ -763,20 +769,36 @@
     <div class="card f up" data-f="3"><h3>Agregação</h3><p class="small">Média (mín–máx), <b>sem testes estatísticos</b>.</p></div>
   </div>
   <div class="card f up" data-f="4" style="margin-top:20px;padding:10px 20px">
-    <svg viewBox="0 0 1380 222" width="1300" height="176">
-      <defs><marker id="ar2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#004A4A"/></marker></defs>
-      <line x1="60" y1="120" x2="1340" y2="120" stroke="#17202e" stroke-width="2"/>
-      <line x1="200" y1="40" x2="200" y2="130" stroke="#b03030" stroke-width="3"/><text x="200" y="30" text-anchor="middle" font-size="19" font-weight="800" fill="#b03030">t₀ alerta lógico (origem)</text>
-      <rect x="260" y="88" width="30" height="32" fill="#b03030" opacity=".35"/><text x="275" y="150" text-anchor="middle" font-size="16">cópia 0</text><text x="226" y="80" font-size="15" fill="#5d6675">deslocamento</text>
-      <text x="310" y="98" font-size="20" fill="#980000" text-anchor="middle">✕</text>
-      <rect x="560" y="88" width="30" height="32" fill="#b03030"/><text x="575" y="150" text-anchor="middle" font-size="16">cópia 1 (+Δ)</text>
-      <rect x="860" y="88" width="30" height="32" fill="#b03030" opacity=".35"/><text x="875" y="150" text-anchor="middle" font-size="16">cópia 2</text>
-      <line x1="620" y1="40" x2="620" y2="130" stroke="#2a9d6f" stroke-width="3"/><text x="620" y="30" text-anchor="middle" font-size="19" font-weight="800" fill="#2a9d6f">primeira cópia aceita</text>
-      <path d="M200 206 L620 206" stroke="#004A4A" stroke-width="4" marker-end="url(#ar2)"/><text x="410" y="196" text-anchor="middle" font-size="20" font-weight="800" fill="#004A4A">idade do alerta (atraso VO)</text>
-      <text x="960" y="85" font-size="18" fill="#5d6675">cópia perdida → espera a próxima</text>
+    <svg viewBox="0 0 1380 330" width="1300" height="300">
+      <defs><marker id="ar2" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto"><path d="M0,0 L16,8 L0,16 z" fill="#004A4A"/></marker></defs>
+      <line x1="200" y1="34" x2="200" y2="316" stroke="#b03030" stroke-width="3"/><text x="200" y="24" text-anchor="middle" font-size="19" font-weight="800" fill="#b03030">t₀ alerta lógico (origem)</text>
+      <!-- caso A: a cópia 0 chega -->
+      <g>
+        <text x="1340" y="70" text-anchor="end" font-size="19" font-weight="800" fill="#2a9d6f">A · cópia 0 chega</text>
+        <line x1="60" y1="110" x2="1340" y2="110" stroke="#17202e" stroke-width="2"/>
+        <rect x="250" y="78" width="30" height="32" fill="#b03030"/><text x="265" y="134" text-anchor="middle" font-size="16">cópia 0</text>
+        <text x="225" y="72" font-size="15" fill="#5d6675">deslocamento</text>
+        <rect x="550" y="78" width="30" height="32" fill="#b03030" opacity=".25"/><text x="565" y="134" text-anchor="middle" font-size="16" fill="#8a93a3">cópia 1 (+Δ)</text>
+        <rect x="850" y="78" width="30" height="32" fill="#b03030" opacity=".25"/><text x="865" y="134" text-anchor="middle" font-size="16" fill="#8a93a3">cópia 2 (+2Δ)</text>
+        <line x1="290" y1="78" x2="290" y2="120" stroke="#2a9d6f" stroke-width="3"/>
+        <path d="M200 156 L290 156" stroke="#004A4A" stroke-width="4" marker-end="url(#ar2)"/>
+        <text x="300" y="162" font-size="18" font-weight="800" fill="#004A4A">idade curta: deslocamento + canal (cópias seguintes descartadas)</text>
+      </g>
+      <!-- caso B: a cópia 0 se perde -->
+      <g class="f" data-f="5">
+        <text x="1340" y="206" text-anchor="end" font-size="19" font-weight="800" fill="#980000">B · cópia 0 perdida (colisão) → espera a cópia 1</text>
+        <line x1="60" y1="246" x2="1340" y2="246" stroke="#17202e" stroke-width="2"/>
+        <rect x="250" y="214" width="30" height="32" fill="#b03030" opacity=".35"/><text x="265" y="270" text-anchor="middle" font-size="16">cópia 0</text>
+        <text x="300" y="226" font-size="24" font-weight="800" fill="#980000" text-anchor="middle">✕</text>
+        <rect x="550" y="214" width="30" height="32" fill="#b03030"/><text x="565" y="270" text-anchor="middle" font-size="16">cópia 1 (+Δ)</text>
+        <rect x="850" y="214" width="30" height="32" fill="#b03030" opacity=".25"/><text x="865" y="270" text-anchor="middle" font-size="16" fill="#8a93a3">cópia 2 (+2Δ)</text>
+        <line x1="590" y1="214" x2="590" y2="256" stroke="#2a9d6f" stroke-width="3"/>
+        <path d="M200 296 L590 296" stroke="#004A4A" stroke-width="4" marker-end="url(#ar2)"/>
+        <text x="600" y="302" font-size="18" font-weight="800" fill="#004A4A">idade maior: + Δ por cópia perdida (Δ = 5 ms no high; 15–20 ms em medium/low)</text>
+      </g>
     </svg>
   </div>
-  <aside class="notes">(clique) 90 execuções uniformes e 45 hotspot. (clique) Atraso médio e P95, alcance, descartes. (clique) Média de 3 sementes, sem testes estatísticos: verificação do mecanismo. (clique) Idade do alerta: do evento até a primeira cópia aceita. Se a primeira se perde, espera-se a próxima. <b>~60 s</b></aside>
+  <aside class="notes">(clique) 90 execuções uniformes e 45 hotspot. (clique) Atraso médio e P95, alcance, descartes. (clique) Média de 3 sementes, sem testes estatísticos: verificação do mecanismo. (clique) Idade do alerta: do evento até a primeira cópia aceita no receptor; as cópias seguintes são descartadas. No caso A a cópia 0 chega: a idade é só o deslocamento do gerador mais o canal. (clique) No caso B a cópia 0 colide nesse receptor; sem ACK ninguém retransmite, então ele espera a cópia 1, que só sai Δ depois. Cada cópia perdida soma mais um Δ. É isso que faz a cauda crescer no hotspot. <b>~70 s</b></aside>
 </section>
 
 <section class="slide" data-section="Avaliação" data-time="60">
@@ -814,9 +836,9 @@
   <aside class="notes">(clique) Voice: as cinco políticas ficam em 2,2 ms. Quase tudo é jitter do gerador. (clique) BE: o stable multiplica a cauda por 60; o guarded vai a 3,9 ms. (clique) A emergency parece melhor só porque descarta. Carga uniforme: a supressão não ajuda o Voice. <b>~60 s</b></aside>
 </section>
 
-<section class="slide" data-section="Avaliação" data-time="55">
+<section class="slide" data-section="Avaliação" data-time="75">
   <h2><span class="kicker">Avaliação · Carga concentrada</span>A sobreposição hotspot</h2>
-  <div class="callout blue" style="font-size:21px;padding:10px 20px;margin:0 0 14px"><b>Hipótese:</b> se <b>poucos vizinhos dominam</b> o canal, suprimi-los ajuda o alerta.</div>
+  <div class="callout blue" style="font-size:21px;padding:10px 20px;margin:0 0 14px"><b>Hipótese:</b> se <b>poucos vizinhos dominam</b> o canal, suprimi-los ajuda o alerta de acidente (DENM).</div>
   <div class="scene" style="height:300px">
     <div class="lane" style="top:100px"></div><div class="lane" style="top:200px"></div>
     <div class="car mover" style="top:35px;--dur:9s;--del:-2s"></div>
@@ -835,12 +857,13 @@
   <div class="grid3 mt">
     <div class="card center f up" data-f="2"><div class="small muted">Transmissões BE / execução</div><div class="big" style="font-size:40px">22 mil → 72 mil</div><div class="small">≈ ×3</div></div>
     <div class="card center f up" data-f="3"><div class="small muted">Perdas VO (EDCA)</div><div class="big vo-t" style="font-size:40px">3,7 mil → 25 mil</div><div class="small">≈ ×7</div></div>
-    <div class="card f up" data-f="4"><div class="small muted center">Ocupação do canal perto do acidente</div>
-      <div style="margin-top:12px;font-size:18px">uniforme, high</div><div style="height:22px;background:#f2f0ea;border-radius:6px"><div style="width:20%;height:100%;background:var(--be);border-radius:6px"></div></div>
-      <div style="margin-top:8px;font-size:18px">hotspot: só os 3 nós ≈ ⅔</div><div style="height:22px;background:#f2f0ea;border-radius:6px"><div style="width:67%;height:100%;background:#f2a541;border-radius:6px"></div></div>
-      <div class="small" style="margin-top:8px"><b>⇒ saturação</b></div></div>
+    <div class="card f up" data-f="4" style="padding-top:12px;padding-bottom:12px"><div class="small muted center">Ocupação do canal perto do acidente</div>
+      <div style="margin-top:8px;font-size:18px">uniforme, high ≈ ⅕</div><div style="height:18px;background:#f2f0ea;border-radius:6px"><div style="width:20%;height:100%;background:var(--be);border-radius:6px"></div></div>
+      <div class="f" data-f="5" style="font-size:14px;line-height:1.35;color:#3c4a4a;margin-top:3px">BE: 10 vizinhos × 8 pac/s × 0,37 ms ≈ 3 %<br>VO: 400 cópias/s × 0,26 ms ≈ 10 %<br>+ AIFS e backoff antes de cada frame</div>
+      <div style="margin-top:8px;font-size:18px">hotspot: só os 3 nós ≈ ⅔ <b>⇒ saturação</b></div><div style="height:18px;background:#f2f0ea;border-radius:6px"><div style="width:67%;height:100%;background:#f2a541;border-radius:6px"></div></div>
+      <div class="f" data-f="5" style="font-size:14px;line-height:1.35;color:#3c4a4a;margin-top:3px">3 × 250 frames/s × 0,89 ms ≈ 67 %<br>(2,4 Mbit/s ÷ 1200 B = 250 frames/s)</div></div>
   </div>
-  <aside class="notes">Hipótese: se poucos vizinhos dominam o canal, suprimi-los ajuda. (clique) Três veículos atrás do acidente a 2,4 Mbit/s cada. (clique) Transmissões BE triplicam. (clique) Perdas Voice vão de 3,7 para 25 mil. (clique) Só esses três ocupam dois terços do canal: saturação. <b>~55 s</b></aside>
+  <aside class="notes">Hipótese: se poucos vizinhos dominam o canal, suprimi-los ajuda. (clique) Três veículos atrás do acidente a 2,4 Mbit/s cada. (clique) Transmissões BE triplicam. (clique) Perdas Voice vão de 3,7 para 25 mil. (clique) Só esses três ocupam dois terços do canal: saturação. (clique) A conta: a 12 Mbit/s, contando preâmbulo e cabeçalhos UDP, IP, LLC e MAC, um frame BE de 420 bytes ocupa o meio por 0,37 ms e uma cópia Voice de 260 bytes por 0,26 ms. Na carga uniforme, um veículo perto do acidente ouve uns 10 emissores BE a 8 pacotes por segundo: cerca de 3 % do tempo. O Voice do acidentado, 400 cópias por segundo, ocupa uns 10 %. Com a espera de AIFS e backoff antes de cada frame, o canal fica ocupado cerca de um quinto do tempo, longe da saturação. No hotspot, cada nó envia 2,4 Mbit/s em frames de 1200 bytes, 250 por segundo; cada um ocupa 0,89 ms. Três nós dão 750 frames por segundo vezes 0,89 ms, cerca de dois terços do tempo, antes mesmo de somar o Voice e o resto. É uma estimativa: ignora quem é detectado mas não decodificado. <b>~75 s</b></aside>
 </section>
 
 <section class="slide" data-section="Avaliação" data-time="60">
@@ -895,7 +918,7 @@
   <div class="cmp"><b>Cenário</b>hotspot · high<b>Métrica</b>cópias VO com erro</div>
   <div class="row">
     <div class="col" style="flex:1.25">
-      <div class="callout blue f up" data-f="1" style="font-size:21px;padding:12px 20px"><b>8 cópias</b> por alerta, sem ACK. O receptor <b>aceita a 1ª íntegra</b>.</div>
+      <div class="callout blue f up" data-f="1" style="font-size:21px;padding:12px 20px"><b>8 cópias</b> por alerta de acidente (DENM), sem ACK. O receptor <b>aceita a 1ª íntegra</b>.</div>
       <div class="colx f up" data-f="2" style="margin-top:18px">
         <div class="small muted" style="margin:0 0 4px 150px">um receptor, um alerta (ilustrativo)</div>
         <div class="lane"><span class="lname edca-t" style="color:var(--edca)">EDCA</span><div class="cpy x" style="left:0px">✕</div><div class="cpy x" style="left:62px">✕</div><div class="cpy ok" style="left:124px">✓</div><div class="cpy dup" style="left:186px">dup</div><div class="cpy dup" style="left:248px">dup</div><span class="age" style="left:330px">→ 2 colisões; chega na <b>3ª cópia</b></span></div>
@@ -935,38 +958,59 @@
   <aside class="notes">(clique) A distribuição da idade de cada alerta, em escala log. (clique) Uniforme: as cinco curvas coincidem; o pico em 0,25 ms é a cópia que chega de primeira, e o platô até 2 ms é o jitter do gerador. Nenhuma política mexe nisso. (clique) Hotspot: muitas primeiras cópias se perdem e a mediana do DCF e do EDCA sobe para 2 ms. Só a emergency devolve os alertas ao primeiro pico: mediana 0,83 ms. O ganho não é um canal mais rápido; é a primeira cópia passar mais vezes. <b>~45 s</b></aside>
 </section>
 
-<section class="slide" data-section="Avaliação" data-time="60">
-  <h2><span class="kicker">Avaliação · Hotspot, perfil high</span>Por que stable e guarded não ajudam</h2>
-  <div class="cmp"><b>Cenário</b>hotspot · high<b>Métrica</b>acesso BE · atraso BE do acidentado</div>
-  <div class="callout f up" data-f="1" style="font-size:23px"><span class="pol stable">stable</span>/<span class="pol guarded">guarded</span> só adiam BE <b>novo</b>; a queue que <b>já disputa</b> segue disputando.</div>
-  <div class="row mt">
-    <div class="col f up" data-f="2">
-      <h3 class="center" style="font-size:22px">Acesso ao canal dos 3 emissores</h3>
-      <div class="chart axis" style="height:250px"><div class="gl" style="bottom:0%"><span>0</span></div><div class="gl" style="bottom:25%"><span>25 %</span></div><div class="gl" style="bottom:50%"><span>50 %</span></div><div class="gl" style="bottom:75%"><span>75 %</span></div><div class="gl" style="bottom:100%"><span>100 %</span></div>
-        <div class="b c-plain" style="--h:100%"><span class="v">100 %</span><i></i></div>
-        <div class="b c-edca" style="--h:78%"><span class="v">78 %</span><i></i></div>
-        <div class="b c-stable" style="--h:78%"><span class="v">78 %</span><i></i></div>
-        <div class="b c-guarded" style="--h:78%"><span class="v">78 %</span><i></i></div>
-        <div class="b c-emergency" style="--h:61%"><span class="v">61 %</span><i></i></div>
+<section class="slide" data-section="Avaliação" data-time="80">
+  <h2><span class="kicker">Avaliação · O preço</span>O que o Best Effort perde</h2>
+  <div class="cmp"><b>Cenário</b>uniforme e hotspot · high · 100 veículos<b>Métrica</b>atraso BE (log) · BE perdido por execução</div>
+  <style>
+    .cost3 { gap:28px; margin-top:104px; }
+    .cost3 h3 { font-size:19px; margin:0; }
+    .cost3 .chart { height:270px; gap:14px; margin-top:28px; }
+    .cost3 .chart-x { gap:14px; }
+    .cost3 .chart-x span { font-size:15px; }
+    .cost3 .chart .b span.v { font-size:18px; }
+    .cost3 p.small { font-size:15px; line-height:1.35; margin-top:6px; }
+    .cost3 .lg { display:inline-block; width:12px; height:12px; border-radius:2px; vertical-align:-1px; margin-right:4px; }
+  </style>
+  <div class="row cost3">
+    <div class="col f up" data-f="1">
+      <h3 class="center">Uniforme · P95 BE da frota (ms, log)</h3>
+      <div class="chart axis"><div class="gl" style="bottom:0%"><span>0,1</span></div><div class="gl" style="bottom:33.3%"><span>1</span></div><div class="gl" style="bottom:66.7%"><span>10</span></div><div class="gl" style="bottom:100%"><span>100</span></div>
+        <div class="b c-plain" style="--h:23.6%"><span class="v">0,51</span><i></i></div>
+        <div class="b c-edca" style="--h:24.0%"><span class="v">0,52</span><i></i></div>
+        <div class="b c-stable" style="--h:82.8%"><span class="v">30,5</span><i></i></div>
+        <div class="b c-guarded" style="--h:53.0%"><span class="v">3,9</span><i></i></div>
+        <div class="b c-emergency" style="--h:18.9%"><span class="v">0,37</span><i></i></div>
       </div>
-      <div class="chart-x axis"><span>DCF</span><span>EDCA</span><span>stable</span><span>guarded</span><span>emerg.</span></div>
-      <p class="small" style="margin-top:8px">stable/guarded = EDCA. Só a emergency reduz.</p>
+      <div class="chart-x axis"><span>DCF</span><span>EDCA</span><span>stable</span><span>guard.</span><span>emerg.</span></div>
+      <p class="small"><span class="pol stable">stable</span> bloqueia 15 ms, <span class="pol guarded">guarded</span> 4 ms: <b>8× mais atraso</b>, alerta igual. emergency: P95 baixo porque descarta.</p>
     </div>
-    <div class="col f up" data-f="3">
-      <h3 class="center" style="font-size:22px">BE <u>do nó acidentado</u>: atraso dos entregues (log)</h3>
-      <div class="chart axis" style="height:250px"><div class="gl" style="bottom:0%"><span>0,1 ms</span></div><div class="gl" style="bottom:20%"><span>1 ms</span></div><div class="gl" style="bottom:40%"><span>10 ms</span></div><div class="gl" style="bottom:60%"><span>100 ms</span></div><div class="gl" style="bottom:80%"><span>1 s</span></div><div class="gl" style="bottom:100%"><span>10 s</span></div>
+    <div class="col f up" data-f="2">
+      <h3 class="center">Hotspot · BE <u>do acidentado</u>, entregues (log)</h3>
+      <div class="chart axis"><div class="gl" style="bottom:0%"><span>0,1 ms</span></div><div class="gl" style="bottom:20%"><span>1 ms</span></div><div class="gl" style="bottom:40%"><span>10 ms</span></div><div class="gl" style="bottom:60%"><span>100 ms</span></div><div class="gl" style="bottom:80%"><span>1 s</span></div><div class="gl" style="bottom:100%"><span>10 s</span></div>
         <div class="b c-plain" style="--h:23.8%"><span class="v">1,5 ms</span><i></i></div>
         <div class="b c-edca" style="--h:83.2%"><span class="v">1,45 s</span><i></i></div>
         <div class="b c-stable" style="--h:82.8%"><span class="v">1,39 s</span><i></i></div>
         <div class="b c-guarded" style="--h:79.8%"><span class="v">0,98 s</span><i></i></div>
         <div class="b c-emergency" style="--h:30.5%"><span class="v">3,3 ms</span><i></i></div>
       </div>
-      <div class="chart-x axis"><span>DCF</span><span>EDCA</span><span>stable</span><span>guarded</span><span>emerg.</span></div>
-      <p class="small" style="margin-top:8px">emergency: atraso curto porque <b>descarta ≈ 42 %</b>.</p>
+      <div class="chart-x axis"><span>DCF</span><span>EDCA</span><span>stable</span><span>guard.</span><span>emerg.</span></div>
+      <p class="small"><span class="pol stable">stable</span> ≈ <span class="pol guarded">guarded</span> ≈ EDCA: a fila já está cheia. emergency: 3,3 ms porque <b>descarta ≈ 40 %</b> do BE do acidentado.</p>
+    </div>
+    <div class="col f up" data-f="3">
+      <h3 class="center">Hotspot · BE perdido por execução (mil)</h3>
+      <div class="chart axis"><div class="gl" style="bottom:0%"><span>0</span></div><div class="gl" style="bottom:40%"><span>10</span></div><div class="gl" style="bottom:80%"><span>20</span></div>
+        <div class="b" style="--h:0.6%;--c:#9aa2ae"><span class="v">0</span><i></i></div>
+        <div class="b" style="--h:45.0%;--c:#9aa2ae"><span class="v">11,2</span><i></i></div>
+        <div class="b" style="--h:44.3%;--c:#9aa2ae"><span class="v">11,1</span><i></i></div>
+        <div class="b" style="--h:44.5%;--c:#9aa2ae"><span class="v">11,1</span><i></i></div>
+        <div class="b" style="--h:91.2%"><span class="v">22,8</span><i style="background:linear-gradient(to top,#9aa2ae 0 29.2%,var(--emergency) 29.2% 100%)"></i></div>
+      </div>
+      <div class="chart-x axis"><span>DCF</span><span>EDCA</span><span>stable</span><span>guard.</span><span>emerg.</span></div>
+      <p class="small"><span class="lg" style="background:#9aa2ae"></span>estouro de fila <span class="lg" style="background:var(--emergency);margin-left:8px"></span>descarte da emergency (16,1 mil)<br>De ≈ 71,6 mil BE gerados: <b>16 %</b> (EDCA) e <b>32 %</b> (emergency). Uniforme: só a emergency perde, ≈ 2,5 mil (11 %).</p>
     </div>
   </div>
-  <div class="callout gray f up" data-f="4" style="margin-top:10px;padding:12px 20px;font-size:19px"><b>Adiar empurra o BE para depois; descartar tira do ar.</b></div>
-  <aside class="notes">(clique) stable e guarded só adiam o BE novo. Os emissores do hotspot estão sempre com a queue cheia, então escapam. (clique) Acesso deles: 78 % em EDCA, stable e guarded; 61 % só na emergency. (clique) No nó acidentado, o BE espera mais de 1 s no EDCA; a emergency mostra 3,3 ms porque descarta 42 %. (clique) Adiar empurra o BE para depois; descartar tira do ar. Não separei descarte de devolução do grant; está nas limitações. <b>~60 s</b></aside>
+  <div class="callout gray f up" data-f="4" style="margin-top:26px;padding:10px 20px;font-size:19px"><b>Adiar vira atraso; descartar vira perda.</b> <span class="pol stable">stable</span> e <span class="pol guarded">guarded</span> só adiam e não melhoram o alerta. A <span class="pol emergency">emergency</span> melhora (−39 % média, −21 % P95) e paga perdendo o dobro de BE, perto do acidente.</div>
+  <aside class="notes">Toda proteção tem preço; aqui está o do Best Effort, comparando as cinco políticas. (clique) Carga uniforme, P95 do BE da frota em escala log. DCF e EDCA ficam em 0,5 ms. O stable bloqueia 15 ms a cada cópia e leva o P95 a 30 ms; o guarded bloqueia só 4 ms e fica em 3,9 ms, oito vezes menos. Nenhum dos dois melhora o alerta nessa carga. A emergency parece a melhor, 0,37 ms, mas só porque descarta. (clique) Hotspot, BE do próprio nó acidentado. No EDCA o canal satura e o BE espera mais de 1 s; stable e guarded ficam iguais ao EDCA, porque só adiam BE novo e a fila já está cheia. A emergency mostra 3,3 ms porque descarta cerca de 40 % do BE do acidentado. (clique) Quantos pacotes se perdem por execução. DCF não perde nenhum: os três emissores transmitem tudo. Com EDCA, stable e guarded, a fila de BE estoura: cerca de 11 mil perdidos, 16 % dos 71,6 mil gerados. Não isolei a causa; uma hipótese é o slot a mais no AIFS do BE. A emergency descarta 16,1 mil enquanto bloqueia e ainda perde 6,7 mil por estouro: 22,8 mil, 32 %, o dobro. Na carga uniforme ninguém perde por fila; só a emergency descarta, uns 2,5 mil, 11 % do BE, e o alcance cai de 8,06 para 6,93 receptores. (clique) Resumindo: adiar vira atraso, descartar vira perda. Stable e guarded pagam em atraso sem ganho; a emergency ganha 39 % na média e 21 % no P95 e paga perdendo o dobro de BE, concentrado perto do acidente. <b>~80 s</b></aside>
 </section>
 
 <section class="slide" data-section="Avaliação" data-time="70">
@@ -1024,12 +1068,12 @@
       <li>Sem baseline DCC ou EDCA adaptativo.</li></ul></div>
     <div class="card"><h3>Rádio e topologia</h3><ul>
       <li>Espaço livre, SNIR fixo, sem fading.</li>
-      <li>1 acidente, 1 salto, sem alertas concorrentes.</li>
+      <li>1 acidente, 1 salto, sem alertas de acidente concorrentes.</li>
       <li>2 densidades × 3 cargas.</li></ul></div>
-    <div class="card"><h3>Leitura dos resultados</h3><ul>
-      <li>Valores absolutos valem só nesta configuração.</li>
-      <li>Hotspot por ordem de injeção: vale a <b>direção</b>.</li>
-      <li>Voice forjado dispara supressão (DoS).</li></ul></div>
+    <div class="card"><h3>Como ler os resultados</h3><ul>
+      <li>Os números exatos valem <b>só para esta configuração</b>.</li>
+      <li>Os 3 nós do hotspot foram escolhidos pela ordem de entrada na rodovia, não pela posição: confio na <b>direção</b> do efeito, não no tamanho.</li>
+      <li>Qualquer nó que envie Voice falso faz os vizinhos segurarem o BE: risco de <b>negação de serviço</b>.</li></ul></div>
   </div>
   <div class="callout green f up" data-f="2" style="margin-top:16px;font-size:23px">Comparação <b>internamente justa</b>: mesmo rádio, mobilidade e carga; só a política MAC muda.</div>
   <aside class="notes">(clique) Escopo: só simulação e três sementes, então são verificações do mecanismo, e a priorização é estatística. Tráfego: duas classes sintéticas; tratar todo BE como descartável é o pior caso, e não comparo com DCC. Rádio: modelo simples, um salto, um acidente. Leitura: os valores absolutos valem só para esta configuração; no hotspot vale a direção do efeito. E um Voice forjado consegue disparar a supressão. (clique) Dentro desse escopo, a comparação é justa: só a política MAC muda. <b>~45 s</b></aside>
@@ -1052,7 +1096,7 @@
     <div class="card f up" data-f="1"><h3>✓ Marcar e mapear</h3><p class="small">DSCP 46 → Voice explícito. <b>Medir antes de implantar.</b></p></div>
     <div class="card f up" data-f="2"><h3>⚡ Escalonar sob demanda</h3><p class="small">Descartar BE só em <b>congestionamento concentrado</b>. Só adiar não ajuda.</p></div>
   </div>
-  <h3 class="mt2 f" data-f="3">P95 do alerta vs. 25 ms</h3>
+  <h3 class="mt2 f" data-f="3">P95 do alerta de acidente (DENM) vs. 25 ms</h3>
   <style>.g33 .tick{z-index:2;background:#fff;padding:0 6px} .g33 .mk.mtop i{height:57px} .g33 .rowlab{position:absolute;right:0;top:-6px;font-size:16px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em} .g33b{position:relative;height:84px;margin:0 20px} .g33b .axis{position:absolute;left:0;right:0;top:30px;height:14px;border-radius:7px;background:#eef1f3} .g33b .band{position:absolute;top:26px;height:22px;border-radius:6px;background:#009a85} .g33b .pt{position:absolute;top:22px;width:4px;height:30px;margin-left:-2px;background:currentColor} .g33b .ref{position:absolute;top:10px;height:54px;border-left:3px dashed var(--navy)} .g33b .lab{position:absolute;top:22px;font-size:19px;line-height:1.25;color:var(--ink)}</style>
   <div class="gauge g33" style="height:160px;margin-top:10px">
     <div class="rowlab f" data-f="3">idade do alerta (e2e)</div>
@@ -1094,7 +1138,7 @@
     <div class="q">Obrigado!</div>
     <div style="font-size:34px;color:var(--teal);margin-top:6px">Perguntas?</div>
     <div class="rule"></div>
-    <p style="font-size:24px;color:#3c4a4a;max-width:1100px;margin:28px auto 0">Priorizar o alerta funciona <b>onde a carga é concentrada e os alertas são frequentes</b>, a um custo para o tráfego comum.</p>
+    <p style="font-size:24px;color:#3c4a4a;max-width:1100px;margin:28px auto 0">Priorizar o alerta de acidente (DENM) funciona <b>onde a carga é concentrada e os alertas são frequentes</b>, a um custo para o tráfego comum.</p>
   </div>
   <div class="people" style="top:640px"><div class="author">Gabriel de Oliveira Aguiar</div><span style="font-size:24px">aguiar@lisha.ufsc.br</span><div class="lab">UFSC · PPGCC · LISHA</div></div>
   <div class="place"><span class="mono" style="font-size:19px">github.com/GOAguiar99/veins-inet-qos</span></div>
@@ -1565,7 +1609,7 @@ document.querySelectorAll('.slide').forEach(s => { if (s.querySelector('#bits-wr
 window.DeckAnims.bits = (s, step) => { s.querySelector('#bits-wrap').classList.toggle('msb3', step === 1); };
 window.DeckAnims.bio = (s, step) => { const b = s.querySelector('.tline .bar'); const steps = s.querySelectorAll('.tstep'); const k = Math.min(step, steps.length); if (!k) { b.style.height = '0px'; return; } const last = steps[k - 1]; b.style.height = (last.offsetTop + last.offsetHeight / 2 - 14) + 'px'; };
 </script>
-<script src="acronyms.js?v=2"></script>
+<script src="acronyms.js?v=4"></script>
 <script src="deck.js?v=9"></script>
 </body>
 </html>
