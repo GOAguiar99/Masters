@@ -419,7 +419,7 @@ Part of that cost falls on the crash node itself, which loses about 40\% of its 
 
 A larger Best Effort cost under concentrated load comes from \gls{edca} itself rather than from the adaptive policies.
 Under plain \gls{dcf} the fleet Best Effort delay stays at 1.9~ms mean and 6.1~ms P95, because the three hotspot senders transmit every packet they generate and their queues never overflow.
-Under every \gls{edca}-based policy the same senders obtain the channel for only about 80\% of their packets; their Best Effort queues fill, about $9\times10^{3}$ packets per run are lost to queue overflow, and the delivered ones wait behind a full queue.
+Under \texttt{edca\_only}, \texttt{stable}, and \texttt{guarded} the same senders obtain the channel for only about 80\% of their packets; their Best Effort queues fill, about $11\times10^{3}$ packets per run are lost to queue overflow ($6.7\times10^{3}$ under emergency, which also drops frames while blocked), and the delivered ones wait behind a full queue.
 The fleet Best Effort delay then rises to about 370~ms mean and 775~ms P95 under \texttt{edca\_only}, \texttt{stable}, and \texttt{guarded}, and to 325~ms and 737~ms under emergency, whose lower values again reflect dropped rather than faster packets.
 The occupancy estimate of \autoref{sec:eval:setup} shows why this load behaves differently.
 A 1200~B hotspot frame occupies the medium for about 0.89~ms, so the three senders alone, at about 750~frames/s, fill about two thirds of the channel time near the crash.
